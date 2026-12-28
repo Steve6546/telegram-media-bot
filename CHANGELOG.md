@@ -4,6 +4,29 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `run.bat` / `run.sh` one-step launchers.
+- `doctor` reports whether the JavaScript runtime for YouTube is available.
+
+### Fixed
+
+- yt-dlp is installed with its `default` and `deno` extras (EJS challenge solver + JavaScript
+  runtime), and the auto-updater keeps them in step. They were missing, which limits YouTube.
+- Backslashes in storage path components are rejected on every OS, not only Windows.
+
+### Changed
+
+- `YTDLP_CONCURRENT_FRAGMENTS` defaults to 8; resource sampling runs every 0.5 s.
+- The container runs with an init process so killed child processes are reaped.
+
+### Removed
+
+- Prebuilt warden binary (it could not be audited; build it from `native/warden`).
+- `scripts/deploy_botkeep.py`, which sent the bot token to a third-party host.
+
 ## [1.0.0] — 2026-12-28
 
 First public release.

@@ -31,7 +31,12 @@
 
 ## التشغيل السريع
 
-### Docker (أي سيرفر — الأسهل)
+### بخطوة وحدة (الأسهل)
+
+ويندوز: دبل كلك على `run.bat`. لينكس/ماك: `sh run.sh`. أول مرة ينصّب كل شيء ويطلب التوكن،
+وبعدها يشتغل البوت مباشرة كل مرة.
+
+### Docker (أي سيرفر)
 
 ```bash
 git clone https://github.com/Steve6546/telegram-media-bot.git
@@ -101,7 +106,7 @@ TELEGRAM_BOT_TOKEN=123456789:your-token-from-BotFather
 
 | الجهاز | الإعدادات |
 |---|---|
-| افتراضي (2+ نواة، 1GB+ رام) | الافتراضيات: `MAX_CONCURRENT_JOBS=2`، `MAX_CONCURRENT_ANALYSES=4`، `YTDLP_CONCURRENT_FRAGMENTS=4` |
+| افتراضي (2+ نواة، 1GB+ رام) | الافتراضيات: `MAX_CONCURRENT_JOBS=2`، `MAX_CONCURRENT_ANALYSES=4`، `YTDLP_CONCURRENT_FRAGMENTS=8` |
 | VPS صغير / حاوية 512MB | `MAX_CONCURRENT_JOBS=1`، `MAX_CONCURRENT_ANALYSES=1`، `FFMPEG_VP9_THREADS=2`، `MIN_AVAILABLE_MEMORY_MB=90`، `INFO_CACHE_ENTRIES=4`، `MIN_FREE_DISK_MB=96`؛ شغّله عبر `sh start.sh` ليعمل تحت الحارس (360/450MB) |
 | اتصال سريع وجهاز قوي | `MAX_CONCURRENT_JOBS=4`، `YTDLP_CONCURRENT_FRAGMENTS=8` |
 
@@ -129,8 +134,7 @@ src/mediabot/   الحزمة الرئيسية (handlers، ytdlp، ffmpeg، task_
 main.py         نقطة دخول الحاويات
 start.sh        نقطة دخول لينكس (تعمل تحت حارس Rust عند وجوده)
 native/warden/  حارس العمليات بلغة Rust (std فقط، بدون crates)
-bin/            نسخة لينكس الساكنة الجاهزة من الحارس
-scripts/        قياسات، اختبار دخان حي، بناء الحارس، مساعد نشر BotKeep
+scripts/        قياسات، اختبار دخان حي، بناء الحارس
 tests/          اختبارات وحدة/تكامل (بدون إنترنت) + اختبارات حية
 docs/           الإعدادات، النشر، حل المشاكل، البنية
 ```

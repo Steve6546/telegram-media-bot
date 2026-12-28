@@ -1,5 +1,8 @@
 aiogram==3.34.0
-yt-dlp==2026.12.12
+# default: EJS challenge solver, brotli, native AES for encrypted HLS, ...
+# deno: the JavaScript runtime yt-dlp needs for full YouTube support.
+# Not pinned to one version: the bot keeps yt-dlp up to date by itself.
+yt-dlp[default,deno]>=2026.12.12
 # TLS impersonation for yt-dlp (TikTok/Instagram bot checks). Without it
 # yt-dlp warns "no impersonate target is available" and TikTok returns 10231.
 curl_cffi==0.17.1

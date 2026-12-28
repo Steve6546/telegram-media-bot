@@ -88,7 +88,7 @@ class Settings(BaseSettings):
     ytdlp_socket_timeout_seconds: int = Field(default=15, ge=3, le=120)
     ytdlp_max_retries: int = Field(default=3, ge=0, le=20)
     # Concurrent DASH/HLS fragment downloads (yt-dlp -N).
-    ytdlp_concurrent_fragments: int = Field(default=4, ge=1, le=16)
+    ytdlp_concurrent_fragments: int = Field(default=8, ge=1, le=16)
     # Bounded cache of raw yt-dlp info JSON reused by --load-info-json so a
     # download does not repeat the (slow) extraction.
     info_cache_entries: int = Field(default=8, ge=0, le=64)

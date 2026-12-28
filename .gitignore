@@ -39,6 +39,6 @@ Thumbs.db
 # WorkBuddy project metadata
 .workbuddy-ai/
 
-# Rust build artifacts (the Linux release binary in bin/ is committed for deployment)
+# Rust build artifacts (binaries are never committed: build from native/warden)
 native/warden/target/
-bin/mediabot-warden.exe
+bin/

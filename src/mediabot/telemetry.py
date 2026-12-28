@@ -59,7 +59,7 @@ def _fmt_num(value: float | None, digits: int = 2) -> str:
 class JobTrace:
     """Collects lifecycle timestamps, stage durations, throughput and resources."""
 
-    SAMPLE_INTERVAL = 0.1
+    SAMPLE_INTERVAL = 0.5
 
     def __init__(self, *, job_id: str, user_key: str, kind: str, sample_resources: bool = True) -> None:
         self.job_id = job_id
