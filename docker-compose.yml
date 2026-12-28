@@ -4,15 +4,15 @@ services:
     image: telegram-media-bot:latest
     container_name: mediabot
     restart: unless-stopped
+    init: true
     env_file: .env
     environment:
       STORAGE_DIR: /app/data
       LOG_FILE: /app/data/logs/bot.log
     volumes:
       - mediabot-data:/app/data
-    # --- 512 MB hosts: uncomment to run under the Rust memory warden ---------
+    # --- 512 MB hosts: uncomment this profile ------------------------------
     # mem_limit: 512m
-    # command: ["sh", "start.sh"]
     # environment:
     #   STORAGE_DIR: /app/data
     #   LOG_FILE: /app/data/logs/bot.log

@@ -27,7 +27,7 @@ classifiers = [
 ]
 dependencies = [
     "aiogram==3.34.0",
-    "yt-dlp==2026.12.12",
+    "yt-dlp[default,deno]>=2026.12.12",
     "curl_cffi==0.17.1",
     "pydantic-settings==2.16.4",
     "cachetools==8.0.5",

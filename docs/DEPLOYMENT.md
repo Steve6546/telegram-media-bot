@@ -66,8 +66,9 @@ journalctl -u mediabot -f
 
 ## Small servers and containers (512 MB RAM)
 
-`start.sh` runs the bot under the Rust warden (`bin/mediabot-warden-linux-x64`, a static
-binary with no dependencies): it watches the process-tree RSS, warns at the soft limit,
+No prebuilt binary is shipped: build the optional Rust warden from its source with
+`python scripts/build_warden.py`. `start.sh` then runs the bot under it (without it, it runs
+Python directly): it watches the process-tree RSS, warns at the soft limit,
 stops the tree gracefully at the hard limit instead of an OOM kill, and restarts with
 backoff after a crash. Disable it with `MEDIABOT_WARDEN=0`; tune it with
 `WARDEN_SOFT_MB` (default 360) and `WARDEN_HARD_MB` (default 450).

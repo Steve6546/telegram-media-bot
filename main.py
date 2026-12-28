@@ -1,4 +1,4 @@
-"""Process entry point for container hosts (BotKeep / Render / Fly.io / VPS).
+"""Process entry point for container hosts (Render / Fly.io / VPS).
 
 ``pip install -r requirements.txt`` + ``python main.py`` is enough: the
 package lives under ``src/`` and is put on ``sys.path`` here, so no editable

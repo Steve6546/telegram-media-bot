@@ -19,12 +19,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py start.sh ./
 COPY src ./src
-COPY bin ./bin
 
 RUN useradd --create-home --uid 10001 mediabot \
     && mkdir -p /app/data \
     && chown -R mediabot:mediabot /app/data \
-    && chmod +x /app/start.sh /app/bin/mediabot-warden-linux-x64
+    && chmod +x /app/start.sh
 
 USER mediabot
 

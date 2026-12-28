@@ -188,7 +188,10 @@ def test_kill_process_tree_catches_grandchild_spawned_just_before_kill(tmp_path:
         assert proc.stdout.readline().strip() == "ready"
         grandchild = int(pid_file.read_text())
         kill_process_tree(proc.pid)
-        assert proc.wait(timeout=3) != 0
+        # psutil may reap the child first, in which case Popen reports 0 on
+        # POSIX; what matters is that the process is really gone.
+        proc.wait(timeout=3)
+        assert not _alive(proc.pid)
         deadline = time.monotonic() + 3
         while time.monotonic() < deadline and _alive(grandchild):
             time.sleep(0.05)

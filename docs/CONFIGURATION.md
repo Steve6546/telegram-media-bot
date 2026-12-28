@@ -60,7 +60,7 @@ and edit only what you need.
 | `YTDLP_TIMEOUT_SECONDS` | `45` | Analysis timeout. |
 | `YTDLP_SOCKET_TIMEOUT_SECONDS` | `15` | Per-socket timeout passed to yt-dlp. |
 | `YTDLP_MAX_RETRIES` | `3` | yt-dlp internal retries (`--retries`). |
-| `YTDLP_CONCURRENT_FRAGMENTS` | `4` | Parallel DASH/HLS fragments (`yt-dlp -N`). Lower to `2` on weak links. |
+| `YTDLP_CONCURRENT_FRAGMENTS` | `8` | Parallel DASH/HLS fragments (`yt-dlp -N`). Lower to `2` on weak links. |
 | `INFO_CACHE_ENTRIES` / `INFO_CACHE_MAX_MB` | `8` / `16` | Cache of raw yt-dlp info JSON reused by `--load-info-json`. |
 | `DIRECT_DOWNLOAD_ENABLED` | `true` | Stream direct media-file URLs over HTTP without yt-dlp. |
 | `DIRECT_PROBE_TIMEOUT_SECONDS` / `DIRECT_MAX_REDIRECTS` | `10` / `5` | Direct-link probe timeout and redirect limit (each hop is SSRF-checked). |

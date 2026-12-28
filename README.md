@@ -23,7 +23,7 @@ dashboard. Runs on Windows, Linux, macOS, a VPS, or a container.
 - **Fast** — analysis cache + SingleFlight, cached yt-dlp info JSON reuse, stream-copy
   when codecs allow, parallel fragment downloads, auto-updating yt-dlp.
 - **Built for small servers** — bounded async queue, real process-tree cancellation,
-  RAM gate, and a zero-dependency Rust warden (memory guard + crash restart).
+  RAM gate, and an optional Rust warden you build from source (memory guard + crash restart).
 - **Secure by default** — SSRF guard with DNS pinning and a local egress proxy, isolated
   per-user temp folders, token redaction in every log line, no URL logging.
 
@@ -38,7 +38,12 @@ dashboard. Runs on Windows, Linux, macOS, a VPS, or a container.
 
 ## Quick start
 
-### Docker (any server, recommended)
+### One step (easiest)
+
+Windows: double-click `run.bat`. Linux/macOS: `sh run.sh`. The first run installs everything
+and asks for the bot token; later runs start the bot directly.
+
+### Docker (any server)
 
 ```bash
 git clone https://github.com/Steve6546/telegram-media-bot.git
@@ -109,7 +114,7 @@ platform; every other request stays behind the SSRF egress guard.
 
 | Host | Settings |
 |---|---|
-| Default (2+ vCPU, 1 GB+ RAM) | defaults: `MAX_CONCURRENT_JOBS=2`, `MAX_CONCURRENT_ANALYSES=4`, `YTDLP_CONCURRENT_FRAGMENTS=4` |
+| Default (2+ vCPU, 1 GB+ RAM) | defaults: `MAX_CONCURRENT_JOBS=2`, `MAX_CONCURRENT_ANALYSES=4`, `YTDLP_CONCURRENT_FRAGMENTS=8` |
 | Small VPS / 512 MB container | `MAX_CONCURRENT_JOBS=1`, `MAX_CONCURRENT_ANALYSES=1`, `FFMPEG_VP9_THREADS=2`, `MIN_AVAILABLE_MEMORY_MB=90`, `INFO_CACHE_ENTRIES=4`, `MIN_FREE_DISK_MB=96`; start with `sh start.sh` to run under the memory warden (360/450 MB) |
 | Fast link, big machine | `MAX_CONCURRENT_JOBS=4`, `YTDLP_CONCURRENT_FRAGMENTS=8` |
 
@@ -156,8 +161,8 @@ src/mediabot/
 main.py         container entry point
 start.sh        Linux entry point (runs under the Rust warden when present)
 native/warden/  Rust process warden (std only, no crates)
-bin/            prebuilt static Linux warden binary
-scripts/        benchmarks, live smoke test, warden build, BotKeep deploy helper
+scripts/        benchmarks, live smoke test, warden build
+run.bat, run.sh one-step launchers (launch.py)
 tests/          unit + integration (offline) and live tests
 docs/           configuration, deployment, troubleshooting, architecture
 ```

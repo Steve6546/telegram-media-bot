@@ -17,10 +17,13 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import shutil
 import sys
+import sysconfig
 import time
 import urllib.request
 from collections.abc import Callable
+from pathlib import Path
 
 from .config import Settings
 from .errors import safe_detail
@@ -49,6 +52,12 @@ def is_newer(candidate: str | None, current: str | None) -> bool:
     if not a or not b:
         return False
     return a > b
+
+
+def js_runtime_available() -> bool:
+    """True when yt-dlp can find Deno (next to this Python, or on PATH)."""
+    name = "deno.exe" if sys.platform == "win32" else "deno"
+    return (Path(sysconfig.get_path("scripts")) / name).is_file() or shutil.which("deno") is not None
 
 
 def _fetch_latest_sync(timeout: float) -> str | None:
@@ -119,7 +128,9 @@ class YtDlpUpdater:
             "--disable-pip-version-check",
             "--no-input",
             "--quiet",
-            f"yt-dlp=={version}",
+            # The extras keep the EJS solver in step: each yt-dlp release
+            # requires one exact yt-dlp-ejs version.
+            f"yt-dlp[default,deno]=={version}",
         ]
         try:
             res = await run_streaming_process(

@@ -40,7 +40,7 @@ from .security import UrlGuard
 from .services import ConversionEngine, DownloadManager
 from .storage import StorageManager
 from .task_queue import TaskQueue
-from .updater import YtDlpUpdater
+from .updater import YtDlpUpdater, js_runtime_available
 from .ytdlp import YtDlpService
 
 logger = logging.getLogger(__name__)
@@ -553,6 +553,10 @@ async def run_doctor(settings: Settings) -> int:
         print(f"yt-dlp: {version_text}")
         if version_text == "ERROR":
             ok = False
+        if js_runtime_available():
+            print("JavaScript runtime (YouTube): deno")
+        else:
+            print("WARNING: deno not found; YouTube may be slow or miss formats (pip install -r requirements.txt)")
         latest = await YtDlpUpdater(settings).fetch_latest_version()
         print(
             f"yt-dlp auto-update: {'on' if settings.ytdlp_auto_update else 'off'} "

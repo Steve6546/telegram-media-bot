@@ -271,6 +271,10 @@ def safe_extension(ext: str | None, *, default: str = ".bin") -> str:
 
 def safe_join(root: Path, *parts: str | Path) -> Path:
     """Join paths and guarantee the result stays inside ``root`` (after resolving)."""
+    # A backslash is a separator on Windows only; reject it in relative parts on
+    # every OS so "..\\x" is never accepted anywhere.
+    if any("\\" in part for part in parts if isinstance(part, str)):
+        raise ValueError("path separators are not allowed in path components")
     base = root.resolve()
     candidate = base.joinpath(*parts).resolve()
     if candidate != base and base not in candidate.parents:
