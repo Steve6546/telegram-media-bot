@@ -11,6 +11,7 @@ import sys
 from collections.abc import Iterable
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
+from typing import TextIO
 
 _TOKEN_RE = re.compile(r"\b\d{5,}:[A-Za-z0-9_-]{20,}\b")
 _BOT_URL_RE = re.compile(r"bot\d+:[A-Za-z0-9_-]+", re.IGNORECASE)
@@ -71,7 +72,7 @@ def setup_logging(
     level: str = "INFO",
     token: str | None = None,
     log_file: Path | None = None,
-    stream: object | None = None,
+    stream: TextIO | None = None,
     replace_handlers: bool = True,
 ) -> SecretRedactionFilter:
     """Configure console/file logging. Safe to call more than once in tests."""

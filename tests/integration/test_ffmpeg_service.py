@@ -11,7 +11,6 @@ import psutil
 import pytest
 
 from mediabot.errors import (
-    ConversionError,
     ConversionTimeoutError,
     CorruptMediaError,
     JobCancelledError,

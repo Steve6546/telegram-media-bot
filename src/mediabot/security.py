@@ -190,7 +190,7 @@ Resolver = Callable[[str, int], Awaitable[list[str]]]
 async def _default_resolver(host: str, port: int) -> list[str]:
     loop = asyncio.get_running_loop()
     infos = await loop.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    return [info[4][0] for info in infos]
+    return [str(info[4][0]) for info in infos]
 
 
 class UrlGuard:

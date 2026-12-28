@@ -15,11 +15,9 @@ from aiohttp import web
 
 import mediabot.direct as direct_mod
 from mediabot.cache import AsyncTTLLRUCache, SingleFlight
-from mediabot.config import Settings
 from mediabot.direct import DirectDownloader, DirectInfo
 from mediabot.errors import (
     BlockedUrlError,
-    DownloadError,
     FileTooLargeError,
     JobCancelledError,
     MediaUnavailableError,
@@ -27,10 +25,8 @@ from mediabot.errors import (
 from mediabot.formats import build_video_options
 from mediabot.models import MediaInfo, ProgressUpdate
 from mediabot.process import CancellationToken
-from mediabot.security import UrlGuard
 from mediabot.services import DownloadManager
 from mediabot.telemetry import JobTrace
-from mediabot.ytdlp import YtDlpService
 
 from tests.support import make_settings
 
@@ -75,6 +71,7 @@ class DirectServer:
         app.router.add_route("*", "/slow.mp4", self._slow)
         app.router.add_route("*", "/huge.mp4", self._huge)
         app.router.add_route("*", "/norange.mp4", self._norange)
+        app.router.add_get("/wrong-range.mp4", self._wrong_range)
         self.runner = web.AppRunner(app, access_log=None)
         await self.runner.setup()
         site = web.TCPSite(self.runner, "127.0.0.1", 0)
@@ -169,6 +166,15 @@ class DirectServer:
                 headers={"Content-Type": "video/mp4", "Content-Length": str(len(self.video_bytes))}
             )
         return web.Response(body=self.video_bytes, headers={"Content-Type": "video/mp4"})
+
+    async def _wrong_range(self, request: web.Request) -> web.Response:
+        if "Range" not in request.headers:
+            return web.Response(body=self.video_bytes, content_type="video/mp4")
+        size = len(self.video_bytes)
+        return web.Response(
+            status=206, body=self.video_bytes[:-100], content_type="video/mp4",
+            headers={"Content-Range": f"bytes 0-{size - 101}/{size}"},
+        )
 
     async def _slow(self, request: web.Request) -> web.StreamResponse:
         total = self.slow_chunks * self.slow_chunk_size
@@ -327,6 +333,12 @@ async def test_download_streams_exact_bytes_with_progress_and_telemetry(
     m = trace.metrics(outcome="completed")
     assert m["ttfb_ms"] is not None
     assert m["download_ms"] and m["download_ms"] > 0
+    assert m["download_bytes"] == len(direct_server.video_bytes)
+    assert m["download_mb_s"] > 0
+    # The handler records the completed file size; it must not double-count
+    # the downloader's transport-level byte counter.
+    trace.add_bytes(path.stat().st_size)
+    assert trace.metrics(outcome="completed")["download_bytes"] == len(direct_server.video_bytes)
 
 
 async def test_download_follows_redirect_and_handles_no_range_server(
@@ -440,6 +452,60 @@ async def test_download_cancel_is_fast_and_removes_partial_file(
     elapsed = asyncio.get_running_loop().time() - t0
     assert elapsed < 2.0
     assert not list(workdir.glob("direct*"))
+
+
+async def test_inconsistent_range_restarts_instead_of_corrupting_file(
+    direct_server, patch_direct_policy, tmp_path
+) -> None:
+    (tmp_path / "direct.mp4.part").write_bytes(direct_server.video_bytes[:100])
+    path = await _downloader(tmp_path).download(
+        direct_server.base_url + "/wrong-range.mp4", tmp_path, guard=AllowAllGuard(),
+        max_bytes=len(direct_server.video_bytes), token=CancellationToken(), progress_cb=_noop,
+    )
+    assert path.read_bytes() == direct_server.video_bytes
+
+
+async def test_slow_progress_edit_does_not_block_stream(direct_server, patch_direct_policy, tmp_path) -> None:
+    direct_server.slow_delay = 0.005
+    edits = 0
+    part = tmp_path / "direct.mp4.part"
+
+    async def progress(update: ProgressUpdate) -> None:
+        nonlocal edits
+        edits += 1
+        if edits > 1:
+            return
+        try:
+            async with asyncio.timeout(1):
+                while part.stat().st_size <= (update.downloaded_bytes or 0):
+                    await asyncio.sleep(0.005)
+        except TimeoutError:
+            pytest.fail("no additional data written while a progress edit was pending")
+
+    path = await _downloader(tmp_path).download(
+        direct_server.base_url + "/slow.mp4", tmp_path, guard=AllowAllGuard(),
+        max_bytes=5_000_000, token=CancellationToken(), progress_cb=progress,
+    )
+    assert edits >= 1
+    assert path.stat().st_size == direct_server.slow_chunks * direct_server.slow_chunk_size
+
+
+async def test_external_task_cancel_cleans_partial(direct_server, patch_direct_policy, tmp_path) -> None:
+    started = asyncio.Event()
+
+    async def progress(update: ProgressUpdate) -> None:
+        started.set()
+        await asyncio.Event().wait()
+
+    task = asyncio.create_task(_downloader(tmp_path).download(
+        direct_server.base_url + "/slow.mp4", tmp_path, guard=AllowAllGuard(),
+        max_bytes=5_000_000, token=CancellationToken(), progress_cb=progress,
+    ))
+    await asyncio.wait_for(started.wait(), timeout=2)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert not list(tmp_path.glob("direct*"))
 
 
 async def test_download_404_raises_unavailable(direct_server, patch_direct_policy, tmp_path) -> None:

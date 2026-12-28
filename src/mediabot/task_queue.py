@@ -135,7 +135,8 @@ class TaskQueue:
         self.storage = storage
         self._available_memory = available_memory
         self.min_available_memory_bytes = max(0, int(min_available_memory_bytes))
-        self._queue: asyncio.Queue[Job | None] = asyncio.Queue(maxsize=max_queue_size)
+        # Allow one shutdown sentinel per worker even with a smaller job limit.
+        self._queue: asyncio.Queue[Job | None] = asyncio.Queue(maxsize=max(max_workers, max_queue_size))
         self._workers: list[asyncio.Task[None]] = []
         self._active_by_user: dict[int, dict[str, Job]] = defaultdict(dict)
         self._active_by_dedupe: dict[str, Job] = {}
@@ -222,9 +223,9 @@ class TaskQueue:
         self._active_by_user[job.user_id][job.id] = job
         self._active_by_dedupe[job.dedupe_key] = job
         self._active_by_id[job.id] = job
-        trace = self._trace_for(job)
-        if job.state == JobState.QUEUED:
-            trace.mark("queued_at")
+        # Queued jobs need timestamps, not a resource sampling thread each.
+        if job.inline:
+            self._trace_for(job)
 
     def submit(self, job: Job) -> Job:
         if self._stopping:
@@ -233,7 +234,7 @@ class TaskQueue:
             self.stats["rejected_user_busy"] += 1
             raise UserConcurrencyError("user already has an active job")
         self._check_duplicate(job)
-        if self._queue.full():
+        if self._queue.qsize() >= self.max_queue_size:
             self.stats["rejected_full"] += 1
             raise QueueFullError("queue is full")
 
@@ -258,6 +259,9 @@ class TaskQueue:
         if self._stopping:
             raise QueueFullError("queue is shutting down")
         self._check_duplicate(job)
+        if sum(active.inline for active in self._active_by_id.values()) >= self.max_queue_size:
+            self.stats["rejected_full"] += 1
+            raise QueueFullError("interactive queue is full")
         job.inline = True
         job.state = JobState.RUNNING
         self._register(job)
@@ -291,18 +295,23 @@ class TaskQueue:
                 logger.exception("cleanup failed for cancelled queued job %s", job.id)
         await self._notify_cancel(job)
 
+    def _cancel_queued(self, job: Job) -> None:
+        job.state = JobState.CANCELLED
+        job.token.cancel()
+        job.finished_at = time.monotonic()
+        if job.trace is not None:
+            job.trace.close()
+        self.stats["cancelled"] += 1
+        self._remember_finished(job)
+        self._release(job)
+        self._spawn_background(self._finalize_queued_cancel(job))
+
     def cancel(self, user_id: int, job_id: str) -> bool:
         job = self._active_by_user.get(user_id, {}).get(job_id)
         if job is None:
             return False
         if job.state == JobState.QUEUED:
-            job.state = JobState.CANCELLED
-            job.token.cancel()
-            job.finished_at = time.monotonic()
-            self.stats["cancelled"] += 1
-            self._remember_finished(job)
-            self._release(job)
-            self._spawn_background(self._finalize_queued_cancel(job))
+            self._cancel_queued(job)
             return True
         # Active job: cancel the token (kills yt-dlp/ffmpeg immediately). Worker
         # jobs also get their task cancelled; inline jobs finish cooperatively
@@ -333,11 +342,16 @@ class TaskQueue:
         return cancelled
 
     async def _execute(self, job: Job) -> None:
+        if job.state == JobState.CANCELLED:
+            return
         if job.state is not JobState.RUNNING:
             job.state = JobState.RUNNING
         job.started_at = time.monotonic()
-        if job.trace is not None:
-            job.trace.mark("worker_started_at")
+        trace = self._trace_for(job)
+        if not job.inline:
+            trace.mark("job_created_at", at=job.created_at, overwrite=True)
+            trace.mark("queued_at", at=job.created_at)
+        trace.mark("worker_started_at", at=job.started_at)
         outcome = "completed"
         reason = "-"
         detail = ""
@@ -435,13 +449,7 @@ class TaskQueue:
                     return
                 if job.state == JobState.CANCELLED or self._stopping:
                     if job.state != JobState.CANCELLED:
-                        job.state = JobState.CANCELLED
-                        job.token.cancel()
-                        job.finished_at = time.monotonic()
-                        self.stats["cancelled"] += 1
-                        self._remember_finished(job)
-                        self._release(job)
-                        self._spawn_background(self._finalize_queued_cancel(job))
+                        self._cancel_queued(job)
                     continue
                 await self._wait_for_resources()
                 if job.state == JobState.CANCELLED or self._stopping:
@@ -461,6 +469,10 @@ class TaskQueue:
         if not self._started:
             return
         self._stopping = True
+        inline_tasks = {
+            job.task for job in self._active_by_id.values()
+            if job.inline and job.task is not None and job.task is not asyncio.current_task()
+        }
         # Cancel running jobs and queued jobs that are still registered.
         for job in list(self._active_by_id.values()):
             if job.state in ACTIVE_STATES and job.state is not JobState.QUEUED:
@@ -468,39 +480,21 @@ class TaskQueue:
                 if not job.inline and job.task is not None and not job.task.done():
                     job.task.cancel()
             elif job.state == JobState.QUEUED:
-                job.state = JobState.CANCELLED
-                job.token.cancel()
-                job.finished_at = time.monotonic()
-                self.stats["cancelled"] += 1
-                self._remember_finished(job)
-                self._release(job)
-                self._spawn_background(self._finalize_queued_cancel(job))
+                self._cancel_queued(job)
 
         # Drain anything left in the queue so sentinels can be enqueued.
         while True:
             try:
-                item = self._queue.get_nowait()
+                self._queue.get_nowait()
             except asyncio.QueueEmpty:
                 break
-            try:
-                if isinstance(item, Job) and item.state == JobState.QUEUED:
-                    item.state = JobState.CANCELLED
-                    item.token.cancel()
-                    item.finished_at = time.monotonic()
-                    self.stats["cancelled"] += 1
-                    self._remember_finished(item)
-                    self._release(item)
-                    self._spawn_background(self._finalize_queued_cancel(item))
-            finally:
-                self._queue.task_done()
+            self._queue.task_done()
 
         for _ in self._workers:
-            try:
-                self._queue.put_nowait(None)
-            except asyncio.QueueFull:  # pragma: no cover - queue was just drained
-                pass
-        if self._workers:
-            done, pending = await asyncio.wait(self._workers, timeout=timeout)
+            self._queue.put_nowait(None)
+        owned = {*self._workers, *self._background_tasks, *inline_tasks}
+        if owned:
+            _, pending = await asyncio.wait(owned, timeout=timeout)
             for task in pending:
                 task.cancel()
             if pending:

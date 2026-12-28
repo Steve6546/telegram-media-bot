@@ -18,9 +18,10 @@ from .errors import (
 )
 from .ffmpeg import FFmpegService
 from .formats import AudioOption, VideoOption, build_audio_options
-from .models import AudioTarget, MediaInfo, MediaProbe, ProgressUpdate, VideoTarget
+from .models import AudioTarget, MediaInfo, MediaProbe, VideoTarget
 from .process import CancellationToken
 from .security import UrlGuard
+from .telemetry import JobTrace
 from .ytdlp import DownloadProgressCallback, YtDlpService
 
 logger = logging.getLogger(__name__)
@@ -43,7 +44,7 @@ class DownloadManager:
         self.url_guard = url_guard
         self.cache = cache
         self.singleflight = singleflight
-        # Bounds concurrent yt-dlp analysis processes across all users. Only the
+        # Bounds concurrent direct probes and yt-dlp processes across all users. Only the
         # actual extraction takes a slot; single-flight waiters share its result.
         self._analysis_slots = asyncio.Semaphore(settings.max_concurrent_analyses)
         self.direct = DirectDownloader(settings) if settings.direct_download_enabled else None
@@ -51,7 +52,7 @@ class DownloadManager:
         self.downloads = 0
 
     async def analyze_url(
-        self, raw_url: str, *, token: CancellationToken | None = None, trace: object | None = None
+        self, raw_url: str, *, token: CancellationToken | None = None, trace: JobTrace | None = None
     ) -> MediaInfo:
         """Validate (incl. DNS/SSRF check), then return cached analysis if present.
 
@@ -70,19 +71,15 @@ class DownloadManager:
 
         async def _extract() -> MediaInfo:
             started = time.perf_counter()
-            if self.direct is not None and looks_like_direct_url(normalized):
-                direct_info = await self.direct.analyze(normalized, guard=self.url_guard, trace=trace)
-                if direct_info is not None:
-                    self.analyses += 1
-                    logger.info(
-                        "analyzed media via Direct in %.2fs (size=%s type=%s)",
-                        time.perf_counter() - started, direct_info.filesize, direct_info.content_type,
-                    )
-                    return direct_info
             async with self._analysis_slots:
-                info = await self.ytdlp.analyze(normalized, trace=trace)
+                if trace is not None:
+                    trace.add("analysis_wait_ms", (time.perf_counter() - started) * 1000)
+                info = None
+                if self.direct is not None and looks_like_direct_url(normalized):
+                    info = await self.direct.analyze(normalized, guard=self.url_guard, trace=trace)
+                if info is None:
+                    info = await self.ytdlp.analyze(normalized, trace=trace)
             self.analyses += 1
-            # Do not log the URL: user links are private.
             logger.info(
                 "analyzed media via %s in %.2fs (formats=%d heights=%s)",
                 info.extractor, time.perf_counter() - started,
@@ -108,7 +105,7 @@ class DownloadManager:
         token: CancellationToken,
         progress_cb: DownloadProgressCallback,
         progress_label: str,
-        trace: object | None = None,
+        trace: JobTrace | None = None,
     ) -> Path:
         if option.exceeds_limit:
             raise OutputTooLargeError(
@@ -139,7 +136,7 @@ class DownloadManager:
                 max_filesize=self.settings.max_output_bytes,
                 trace=trace,
             )
-        self._check_output_size(path)
+        _check_output_size(path, self.settings, "downloaded")
         self.downloads += 1
         return path
 
@@ -151,7 +148,7 @@ class DownloadManager:
         token: CancellationToken,
         progress_cb: DownloadProgressCallback,
         progress_label: str,
-        trace: object | None = None,
+        trace: JobTrace | None = None,
     ) -> Path:
         try:
             if info.direct and self.direct is not None:
@@ -189,16 +186,6 @@ class DownloadManager:
         self.downloads += 1
         return path
 
-    def _check_output_size(self, path: Path) -> None:
-        try:
-            size = path.stat().st_size
-        except OSError as exc:
-            raise OutputTooLargeError(f"cannot stat output: {exc}") from exc
-        if size > self.settings.max_output_bytes:
-            raise OutputTooLargeError(
-                "downloaded file exceeds the Telegram upload limit",
-                params={"limit_mb": self.settings.max_output_mb},
-            )
 
 
 class ConversionEngine:
@@ -210,7 +197,7 @@ class ConversionEngine:
         self.conversions = 0
 
     async def probe(
-        self, path: Path, *, token: CancellationToken | None = None, trace: object | None = None
+        self, path: Path, *, token: CancellationToken | None = None, trace: JobTrace | None = None
     ) -> MediaProbe:
         probe = await self.ffmpeg.probe(path, token=token, trace=trace)
         if probe.duration and probe.duration > self.settings.max_duration_seconds:
@@ -245,7 +232,7 @@ class ConversionEngine:
         bitrate_kbps: int | None,
         token: CancellationToken,
         progress_cb: DownloadProgressCallback,
-        trace: object | None = None,
+        trace: JobTrace | None = None,
     ) -> Path:
         output = workdir / f"output_{target.key}.{target.ext}"
         path = await self.ffmpeg.convert(
@@ -258,7 +245,7 @@ class ConversionEngine:
             progress_cb=progress_cb,
             trace=trace,
         )
-        self._check_output_size(path)
+        _check_output_size(path, self.settings, "converted")
         if self.settings.audio_bitrate_verify and not target.lossless and bitrate_kbps:
             # Optional post-conversion check (off by default: costs 0.3-1.9s of
             # an extra ffprobe per audio job for a diagnostic log line only).
@@ -295,7 +282,7 @@ class ConversionEngine:
         target: VideoTarget,
         token: CancellationToken,
         progress_cb: DownloadProgressCallback,
-        trace: object | None = None,
+        trace: JobTrace | None = None,
     ) -> Path:
         output = workdir / f"output_{target.key}.{target.ext}"
         path = await self.ffmpeg.convert(
@@ -307,17 +294,18 @@ class ConversionEngine:
             progress_cb=progress_cb,
             trace=trace,
         )
-        self._check_output_size(path)
+        _check_output_size(path, self.settings, "converted")
         self.conversions += 1
         return path
 
-    def _check_output_size(self, path: Path) -> None:
-        try:
-            size = path.stat().st_size
-        except OSError as exc:
-            raise OutputTooLargeError(f"cannot stat output: {exc}") from exc
-        if size > self.settings.max_output_bytes:
-            raise OutputTooLargeError(
-                "converted file exceeds the Telegram upload limit",
-                params={"limit_mb": self.settings.max_output_mb},
-            )
+
+def _check_output_size(path: Path, settings: Settings, operation: str) -> None:
+    try:
+        size = path.stat().st_size
+    except OSError as exc:
+        raise OutputTooLargeError(f"cannot stat output: {exc}") from exc
+    if size > settings.max_output_bytes:
+        raise OutputTooLargeError(
+            f"{operation} file exceeds the Telegram upload limit",
+            params={"limit_mb": settings.max_output_mb},
+        )

@@ -352,8 +352,8 @@ class YtDlpService:
                 env=self._subprocess_env(),
                 trace=trace,
             )
-        except ProcessOutputLimitError as exc:
-            raise DownloadError("analysis output exceeded the safety limit") from exc
+        except ProcessOutputLimitError as limit_error:
+            raise DownloadError("analysis output exceeded the safety limit") from limit_error
         if token is not None and token.cancelled:
             raise JobCancelledError("analysis cancelled")
         if result.timed_out:
@@ -637,7 +637,6 @@ class YtDlpService:
         plan.append((False, 0.0))
         plan.append((False, 1.5))
 
-        used_info = info_path is not None
         result = None
         state: dict[str, object] = {}
         last_exc: Exception | None = None
@@ -672,11 +671,10 @@ class YtDlpService:
             last_exc = exc
             detail = safe_detail(result.stderr)
 
-            if use_info and used_info:
+            if use_info and info_bytes is not None:
                 # The cached URLs may have expired (or the format list changed).
                 # Drop the stale entry so later downloads re-extract fresh.
-                self._info_cache.clear()
-                used_info = False
+                self._info_cache.discard_if_current(url, info_bytes)
                 logger.info(
                     "cached info JSON download failed (attempt %d/%d): %s", attempt_no, total, detail
                 )
@@ -688,6 +686,8 @@ class YtDlpService:
 
         if last_exc is not None and (result is None or result.returncode != 0):
             raise last_exc
+        if result is None:
+            raise DownloadError("no download attempts completed")
         if state["saw_size_skip"]:
             raise FileTooLargeError(result.stderr[:300] or "file exceeds the configured max-filesize")
 

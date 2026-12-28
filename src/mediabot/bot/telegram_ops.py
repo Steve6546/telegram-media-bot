@@ -7,7 +7,7 @@ import random
 import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import TypeVar
 
 from aiogram import Bot
 from aiogram.client.session.middlewares.base import BaseRequestMiddleware, NextRequestMiddlewareType
@@ -33,7 +33,6 @@ from aiogram.types import (
 
 from ..config import Settings
 from ..errors import JobCancelledError, OutputTooLargeError, TelegramDeliveryError
-from ..i18n import t
 from ..models import ProgressUpdate
 from ..process import CancellationToken
 from ..security import sanitize_filename
@@ -344,7 +343,7 @@ class ProgressReporter:
         self._last_edit_at = now
 
     async def _edit(self, text: str, *, reply_markup: InlineKeyboardMarkup | None | object = _KEEP) -> None:
-        markup = self.reply_markup if reply_markup is _KEEP else reply_markup
+        markup = reply_markup if isinstance(reply_markup, InlineKeyboardMarkup) or reply_markup is None else self.reply_markup
         markup_key = self._markup_key(markup)
         async with self._lock:
             if text == self._last_text and markup_key == self._last_markup_key:

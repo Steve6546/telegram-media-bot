@@ -102,12 +102,15 @@ async def test_download_falls_back_from_cached_info_and_succeeds(tmp_path, monke
 
     monkeypatch.setattr(svc, "_run_download", fake_run)
     svc.info_cache.set("https://example.com/v", b'{"id":"v"}')
+    svc.info_cache.set("https://example.com/other", b'{"id":"other"}')
     path = await svc.download(
         "https://example.com/v", "best", workdir, token=CancellationToken(), progress_cb=_noop
     )
     assert path.read_bytes() == b"video-bytes"
     assert calls == ["info", "fresh"]
     assert svc.info_cache.get("https://example.com/v") is None  # stale entry dropped
+    assert svc.info_cache.get("https://example.com/other") == b'{"id":"other"}'
+    assert svc.info_cache.total_bytes == len(b'{"id":"other"}')
 
 
 async def test_download_retries_transient_fresh_failure_once_more(tmp_path, monkeypatch) -> None:

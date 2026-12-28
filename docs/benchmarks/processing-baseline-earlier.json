@@ -1,0 +1,762 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.14",
+    "cpu_logical": 20,
+    "ffmpeg": "8.0.1-full_build-www.gyan.dev",
+    "yt_dlp": "2026.12.12"
+  },
+  "startup": {
+    "python_noop": {
+      "wall_ms": {
+        "n": 3,
+        "median": 57.135,
+        "p95": 59.196,
+        "min": 55.98,
+        "max": 59.425,
+        "mean": 57.514,
+        "raw": [
+          55.98,
+          57.135,
+          59.425
+        ]
+      },
+      "spawn_ms": {
+        "n": 3,
+        "median": 3.285,
+        "p95": 6.455,
+        "min": 3.266,
+        "max": 6.807,
+        "mean": 4.452,
+        "raw": [
+          3.266,
+          3.285,
+          6.807
+        ]
+      },
+      "first_output_ms": {
+        "n": 3,
+        "median": 0.0,
+        "p95": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "raw": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "python_import_ytdlp": {
+      "wall_ms": {
+        "n": 3,
+        "median": 1005.623,
+        "p95": 1851.632,
+        "min": 952.648,
+        "max": 1945.633,
+        "mean": 1301.302,
+        "raw": [
+          952.648,
+          1005.623,
+          1945.633
+        ]
+      },
+      "spawn_ms": {
+        "n": 3,
+        "median": 4.172,
+        "p95": 5.177,
+        "min": 3.612,
+        "max": 5.289,
+        "mean": 4.357,
+        "raw": [
+          3.612,
+          4.172,
+          5.289
+        ]
+      },
+      "first_output_ms": {
+        "n": 3,
+        "median": 0.0,
+        "p95": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "raw": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "ytdlp_version": {
+      "wall_ms": {
+        "n": 3,
+        "median": 2570.774,
+        "p95": 2784.793,
+        "min": 2492.34,
+        "max": 2808.573,
+        "mean": 2623.896,
+        "raw": [
+          2492.34,
+          2570.774,
+          2808.573
+        ]
+      },
+      "spawn_ms": {
+        "n": 3,
+        "median": 5.588,
+        "p95": 6.274,
+        "min": 4.522,
+        "max": 6.35,
+        "mean": 5.487,
+        "raw": [
+          4.522,
+          5.588,
+          6.35
+        ]
+      },
+      "first_output_ms": {
+        "n": 3,
+        "median": 2482.372,
+        "p95": 2644.386,
+        "min": 2388.165,
+        "max": 2662.387,
+        "mean": 2510.975,
+        "raw": [
+          2388.165,
+          2482.372,
+          2662.387
+        ]
+      }
+    },
+    "ffmpeg_version": {
+      "wall_ms": {
+        "n": 3,
+        "median": 103.907,
+        "p95": 121.917,
+        "min": 102.208,
+        "max": 123.918,
+        "mean": 110.011,
+        "raw": [
+          102.208,
+          103.907,
+          123.918
+        ]
+      },
+      "spawn_ms": {
+        "n": 3,
+        "median": 15.551,
+        "p95": 16.206,
+        "min": 14.919,
+        "max": 16.279,
+        "mean": 15.583,
+        "raw": [
+          14.919,
+          15.551,
+          16.279
+        ]
+      },
+      "first_output_ms": {
+        "n": 3,
+        "median": 97.922,
+        "p95": 103.688,
+        "min": 96.885,
+        "max": 104.329,
+        "mean": 99.712,
+        "raw": [
+          96.885,
+          97.922,
+          104.329
+        ]
+      }
+    },
+    "ffprobe_version": {
+      "wall_ms": {
+        "n": 3,
+        "median": 110.703,
+        "p95": 117.245,
+        "min": 109.894,
+        "max": 117.971,
+        "mean": 112.856,
+        "raw": [
+          109.894,
+          110.703,
+          117.971
+        ]
+      },
+      "spawn_ms": {
+        "n": 3,
+        "median": 17.58,
+        "p95": 17.614,
+        "min": 17.174,
+        "max": 17.618,
+        "mean": 17.457,
+        "raw": [
+          17.174,
+          17.58,
+          17.618
+        ]
+      },
+      "first_output_ms": {
+        "n": 3,
+        "median": 104.686,
+        "p95": 110.388,
+        "min": 103.21,
+        "max": 111.021,
+        "mean": 106.306,
+        "raw": [
+          103.21,
+          104.686,
+          111.021
+        ]
+      }
+    }
+  },
+  "queue_wait": {
+    "reps": [
+      {
+        "job": "bb56c7",
+        "queue_wait_ms": 146.7,
+        "total_ms": 1214.8
+      },
+      {
+        "job": "e6c81e",
+        "queue_wait_ms": 374.8,
+        "total_ms": 1178.0
+      },
+      {
+        "job": "9844bd",
+        "queue_wait_ms": 604.3,
+        "total_ms": 1140.7
+      },
+      {
+        "job": "5b677e",
+        "queue_wait_ms": 836.9,
+        "total_ms": 1105.0
+      }
+    ],
+    "queue_wait_ms": {
+      "n": 4,
+      "median": 489.55,
+      "p95": 802.01,
+      "min": 146.7,
+      "max": 836.9,
+      "mean": 490.675,
+      "raw": [
+        146.7,
+        374.8,
+        604.3,
+        836.9
+      ]
+    },
+    "batch_wall_ms": 1214.9
+  },
+  "conversions": {
+    "mp3_192_small": {
+      "reps": [
+        {
+          "wall_ms": 304.2,
+          "total_ms": 485.9,
+          "cpu_ms": 15.6,
+          "peak_rss_mb": 181.4,
+          "media_s": 20.0,
+          "speed_ratio": 65.75,
+          "output_bytes": 482159,
+          "output": {
+            "format_bit_rate": 192713,
+            "audio_bit_rate": 192000,
+            "audio_codec": "mp3",
+            "duration": 20.015601,
+            "size": 482159
+          },
+          "spawn_ms": 40.5,
+          "rep": 0
+        },
+        {
+          "wall_ms": 358.6,
+          "total_ms": 503.0,
+          "cpu_ms": 15.6,
+          "peak_rss_mb": 181.8,
+          "media_s": 20.0,
+          "speed_ratio": 55.77,
+          "output_bytes": 482159,
+          "output": {
+            "format_bit_rate": 192713,
+            "audio_bit_rate": 192000,
+            "audio_codec": "mp3",
+            "duration": 20.015601,
+            "size": 482159
+          },
+          "spawn_ms": 29.8,
+          "rep": 1
+        }
+      ],
+      "wall_ms": {
+        "n": 2,
+        "median": 331.4,
+        "min": 304.2,
+        "max": 358.6,
+        "mean": 331.4,
+        "raw": [
+          304.2,
+          358.6
+        ]
+      },
+      "cpu_ms": {
+        "n": 2,
+        "median": 15.6,
+        "min": 15.6,
+        "max": 15.6,
+        "mean": 15.6,
+        "raw": [
+          15.6,
+          15.6
+        ]
+      },
+      "peak_rss_mb": {
+        "n": 2,
+        "median": 181.6,
+        "min": 181.4,
+        "max": 181.8,
+        "mean": 181.6,
+        "raw": [
+          181.4,
+          181.8
+        ]
+      },
+      "speed_ratio": {
+        "n": 2,
+        "median": 60.76,
+        "min": 55.77,
+        "max": 65.75,
+        "mean": 60.76,
+        "raw": [
+          55.77,
+          65.75
+        ]
+      },
+      "output_bytes": [
+        482159,
+        482159
+      ],
+      "output_bitrate_kbps": [
+        192,
+        192
+      ],
+      "errors": 0
+    },
+    "m4a_192_small": {
+      "reps": [
+        {
+          "wall_ms": 1376.1,
+          "total_ms": 1523.7,
+          "cpu_ms": 1031.2,
+          "peak_rss_mb": 213.4,
+          "media_s": 20.0,
+          "speed_ratio": 14.53,
+          "output_bytes": 216096,
+          "output": {
+            "format_bit_rate": 86373,
+            "audio_bit_rate": 84574,
+            "audio_codec": "aac",
+            "duration": 20.015011,
+            "size": 216096
+          },
+          "spawn_ms": 34.9,
+          "rep": 0
+        },
+        {
+          "wall_ms": 1472.9,
+          "total_ms": 1632.4,
+          "cpu_ms": 1484.4,
+          "peak_rss_mb": 213.9,
+          "media_s": 20.0,
+          "speed_ratio": 13.58,
+          "output_bytes": 216096,
+          "output": {
+            "format_bit_rate": 86373,
+            "audio_bit_rate": 84574,
+            "audio_codec": "aac",
+            "duration": 20.015011,
+            "size": 216096
+          },
+          "spawn_ms": 33.0,
+          "rep": 1
+        }
+      ],
+      "wall_ms": {
+        "n": 2,
+        "median": 1424.5,
+        "min": 1376.1,
+        "max": 1472.9,
+        "mean": 1424.5,
+        "raw": [
+          1376.1,
+          1472.9
+        ]
+      },
+      "cpu_ms": {
+        "n": 2,
+        "median": 1257.8,
+        "min": 1031.2,
+        "max": 1484.4,
+        "mean": 1257.8,
+        "raw": [
+          1031.2,
+          1484.4
+        ]
+      },
+      "peak_rss_mb": {
+        "n": 2,
+        "median": 213.65,
+        "min": 213.4,
+        "max": 213.9,
+        "mean": 213.65,
+        "raw": [
+          213.4,
+          213.9
+        ]
+      },
+      "speed_ratio": {
+        "n": 2,
+        "median": 14.055,
+        "min": 13.58,
+        "max": 14.53,
+        "mean": 14.055,
+        "raw": [
+          13.58,
+          14.53
+        ]
+      },
+      "output_bytes": [
+        216096,
+        216096
+      ],
+      "output_bitrate_kbps": [
+        85,
+        85
+      ],
+      "errors": 0
+    },
+    "mp3_192_long180s": {
+      "reps": [
+        {
+          "wall_ms": 2281.5,
+          "total_ms": 2460.2,
+          "cpu_ms": 2281.2,
+          "peak_rss_mb": 212.2,
+          "media_s": 180.0,
+          "speed_ratio": 78.9,
+          "output_bytes": 4321532,
+          "output": {
+            "format_bit_rate": 192068,
+            "audio_bit_rate": 192000,
+            "audio_codec": "mp3",
+            "duration": 180.0,
+            "size": 4321532
+          },
+          "spawn_ms": 33.2,
+          "rep": 0
+        }
+      ],
+      "wall_ms": {
+        "n": 1,
+        "median": 2281.5,
+        "min": 2281.5,
+        "max": 2281.5,
+        "mean": 2281.5,
+        "raw": [
+          2281.5
+        ]
+      },
+      "cpu_ms": {
+        "n": 1,
+        "median": 2281.2,
+        "min": 2281.2,
+        "max": 2281.2,
+        "mean": 2281.2,
+        "raw": [
+          2281.2
+        ]
+      },
+      "peak_rss_mb": {
+        "n": 1,
+        "median": 212.2,
+        "min": 212.2,
+        "max": 212.2,
+        "mean": 212.2,
+        "raw": [
+          212.2
+        ]
+      },
+      "speed_ratio": {
+        "n": 1,
+        "median": 78.9,
+        "min": 78.9,
+        "max": 78.9,
+        "mean": 78.9,
+        "raw": [
+          78.9
+        ]
+      },
+      "output_bytes": [
+        4321532
+      ],
+      "output_bitrate_kbps": [
+        192
+      ],
+      "errors": 0
+    },
+    "mp4_copy_small": {
+      "reps": [
+        {
+          "wall_ms": 74.6,
+          "total_ms": 159.5,
+          "cpu_ms": 15.6,
+          "peak_rss_mb": 183.3,
+          "media_s": 20.0,
+          "speed_ratio": 268.16,
+          "output_bytes": 762506,
+          "output": {
+            "format_bit_rate": 305002,
+            "audio_bit_rate": 127603,
+            "audio_codec": "aac",
+            "duration": 20.0,
+            "size": 762506
+          },
+          "spawn_ms": 27.0,
+          "rep": 0
+        },
+        {
+          "wall_ms": 70.9,
+          "total_ms": 147.4,
+          "cpu_ms": 15.6,
+          "peak_rss_mb": 183.7,
+          "media_s": 20.0,
+          "speed_ratio": 281.95,
+          "output_bytes": 762506,
+          "output": {
+            "format_bit_rate": 305002,
+            "audio_bit_rate": 127603,
+            "audio_codec": "aac",
+            "duration": 20.0,
+            "size": 762506
+          },
+          "spawn_ms": 23.1,
+          "rep": 1
+        }
+      ],
+      "wall_ms": {
+        "n": 2,
+        "median": 72.75,
+        "min": 70.9,
+        "max": 74.6,
+        "mean": 72.75,
+        "raw": [
+          70.9,
+          74.6
+        ]
+      },
+      "cpu_ms": {
+        "n": 2,
+        "median": 15.6,
+        "min": 15.6,
+        "max": 15.6,
+        "mean": 15.6,
+        "raw": [
+          15.6,
+          15.6
+        ]
+      },
+      "peak_rss_mb": {
+        "n": 2,
+        "median": 183.5,
+        "min": 183.3,
+        "max": 183.7,
+        "mean": 183.5,
+        "raw": [
+          183.3,
+          183.7
+        ]
+      },
+      "speed_ratio": {
+        "n": 2,
+        "median": 275.055,
+        "min": 268.16,
+        "max": 281.95,
+        "mean": 275.055,
+        "raw": [
+          268.16,
+          281.95
+        ]
+      },
+      "output_bytes": [
+        762506,
+        762506
+      ],
+      "output_bitrate_kbps": [
+        128,
+        128
+      ],
+      "errors": 0
+    },
+    "mp4_h264_reencode": {
+      "reps": [
+        {
+          "wall_ms": 734.7,
+          "total_ms": 833.3,
+          "cpu_ms": 1484.4,
+          "peak_rss_mb": 280.3,
+          "media_s": 20.02,
+          "speed_ratio": 27.25,
+          "output_bytes": 394679,
+          "output": {
+            "format_bit_rate": 157698,
+            "audio_bit_rate": 81691,
+            "audio_codec": "aac",
+            "duration": 20.022,
+            "size": 394679
+          },
+          "spawn_ms": 26.2,
+          "rep": 0
+        }
+      ],
+      "wall_ms": {
+        "n": 1,
+        "median": 734.7,
+        "min": 734.7,
+        "max": 734.7,
+        "mean": 734.7,
+        "raw": [
+          734.7
+        ]
+      },
+      "cpu_ms": {
+        "n": 1,
+        "median": 1484.4,
+        "min": 1484.4,
+        "max": 1484.4,
+        "mean": 1484.4,
+        "raw": [
+          1484.4
+        ]
+      },
+      "peak_rss_mb": {
+        "n": 1,
+        "median": 280.3,
+        "min": 280.3,
+        "max": 280.3,
+        "mean": 280.3,
+        "raw": [
+          280.3
+        ]
+      },
+      "speed_ratio": {
+        "n": 1,
+        "median": 27.25,
+        "min": 27.25,
+        "max": 27.25,
+        "mean": 27.25,
+        "raw": [
+          27.25
+        ]
+      },
+      "output_bytes": [
+        394679
+      ],
+      "output_bitrate_kbps": [
+        82
+      ],
+      "errors": 0
+    },
+    "webm_vp9_small": {
+      "reps": [
+        {
+          "wall_ms": 2722.2,
+          "total_ms": 2815.4,
+          "cpu_ms": 5562.5,
+          "peak_rss_mb": 328.1,
+          "media_s": 20.0,
+          "speed_ratio": 7.35,
+          "output_bytes": 512519,
+          "output": {
+            "format_bit_rate": 204772,
+            "audio_bit_rate": 0,
+            "audio_codec": "opus",
+            "duration": 20.023,
+            "size": 512519
+          },
+          "spawn_ms": 30.0,
+          "rep": 0
+        }
+      ],
+      "wall_ms": {
+        "n": 1,
+        "median": 2722.2,
+        "min": 2722.2,
+        "max": 2722.2,
+        "mean": 2722.2,
+        "raw": [
+          2722.2
+        ]
+      },
+      "cpu_ms": {
+        "n": 1,
+        "median": 5562.5,
+        "min": 5562.5,
+        "max": 5562.5,
+        "mean": 5562.5,
+        "raw": [
+          5562.5
+        ]
+      },
+      "peak_rss_mb": {
+        "n": 1,
+        "median": 328.1,
+        "min": 328.1,
+        "max": 328.1,
+        "mean": 328.1,
+        "raw": [
+          328.1
+        ]
+      },
+      "speed_ratio": {
+        "n": 1,
+        "median": 7.35,
+        "min": 7.35,
+        "max": 7.35,
+        "mean": 7.35,
+        "raw": [
+          7.35
+        ]
+      },
+      "output_bytes": [
+        512519
+      ],
+      "output_bitrate_kbps": [
+        0
+      ],
+      "errors": 0
+    }
+  },
+  "concurrency": {
+    "1": {
+      "wall_s": 2.07,
+      "jobs_per_s": 1.93,
+      "completed": 4,
+      "failed": 0,
+      "failures": [],
+      "leftover_dirs": 0
+    },
+    "2": {
+      "wall_s": 1.31,
+      "jobs_per_s": 3.06,
+      "completed": 4,
+      "failed": 0,
+      "failures": [],
+      "leftover_dirs": 0
+    }
+  },
+  "total_benchmark_s": 33.8
+}

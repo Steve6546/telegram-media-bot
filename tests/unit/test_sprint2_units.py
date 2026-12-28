@@ -15,7 +15,6 @@ from mediabot.bot.telegram_ops import (
     call_with_retry,
 )
 from mediabot.cache import InfoJsonCache, SingleFlight
-from mediabot.config import Settings
 from mediabot.errors import JobCancelledError
 from mediabot.ffmpeg import (
     AUDIO_TARGETS,

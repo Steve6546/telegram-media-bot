@@ -8,7 +8,6 @@ import platform
 import signal
 import sys
 import time
-from pathlib import Path
 from typing import Any
 
 import psutil
@@ -16,7 +15,7 @@ import psutil
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
-from aiogram.client.telegram import TelegramAPIServer
+from aiogram.client.telegram import PRODUCTION, TelegramAPIServer
 from aiogram.enums import ParseMode
 from aiogram.dispatcher.event.bases import UNHANDLED
 from aiogram.exceptions import TelegramAPIError, TelegramBadRequest, TelegramForbiddenError, TelegramUnauthorizedError
@@ -65,14 +64,12 @@ def _ytdlp_version(settings: Settings | None = None) -> str | None:
 
 
 def create_bot(settings: Settings) -> Bot:
-    session_kwargs = {"timeout": 60.0, "limit": 50}
+    api = PRODUCTION
     if settings.telegram_api_base_url:
         api = TelegramAPIServer.from_base(
             settings.telegram_api_base_url, is_local=settings.telegram_local_mode
         )
-        session = AiohttpSession(api=api, **session_kwargs)
-    else:
-        session = AiohttpSession(**session_kwargs)
+    session = AiohttpSession(api=api, timeout=60.0, limit=50)
     session.middleware.register(
         TelegramRateLimitMiddleware(
             rate_per_second=25.0, burst=25, per_chat_rate=1.5, per_chat_burst=4, max_retries=3
@@ -178,6 +175,8 @@ async def _on_handler_error(event: ErrorEvent) -> bool:
 
 def build_dispatcher(services: BotServices) -> Dispatcher:
     dp = Dispatcher()
+    if services.rate_limiter is None:
+        raise ValueError("dispatcher requires an interactive rate limiter")
     middleware = IncomingRateLimitMiddleware(services.rate_limiter, services.sessions)
     dp.message.outer_middleware(middleware)
     dp.callback_query.outer_middleware(middleware)
@@ -247,7 +246,7 @@ async def _maintenance_loop(services: BotServices, stop_event: asyncio.Event) ->
     # First yt-dlp update check shortly after startup, then every configured interval.
     next_update_check = time.monotonic() + 8.0 if updater.enabled else float("inf")
     while not stop_event.is_set():
-        wait_for = interval
+        wait_for: float = interval
         if updater.enabled:
             wait_for = min(wait_for, max(1.0, next_update_check - time.monotonic()))
         try:
@@ -607,6 +606,7 @@ def configure_stdio() -> None:
     """Make stdout/stderr UTF-8 friendly on Windows consoles."""
     for stream in (sys.stdout, sys.stderr):
         try:
-            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+            if hasattr(stream, "reconfigure"):
+                stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass

@@ -97,3 +97,28 @@ async def test_singleflight_waiter_cancel_does_not_cancel_shared_task() -> None:
     release.set()
     assert await t2 == "done"
     assert sf.inflight_count == 0
+
+
+async def test_last_singleflight_waiter_waits_for_extraction_cleanup() -> None:
+    flight = SingleFlight()
+    entered, cleaning, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+    async def extract():
+        entered.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cleaning.set()
+            await release.wait()
+
+    waiter = asyncio.create_task(flight.run("cleanup", extract))
+    await entered.wait()
+    waiter.cancel()
+    await cleaning.wait()
+    try:
+        await asyncio.wait({waiter}, timeout=0.1)
+        assert not waiter.done()
+    finally:
+        release.set()
+        await asyncio.gather(waiter, return_exceptions=True)
+    assert flight.inflight_count == 0
