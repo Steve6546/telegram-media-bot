@@ -199,9 +199,12 @@ class JobTrace:
         created = marks.get("job_created_at", self.started)
         worker_started = marks.get("worker_started_at")
         queue_wait_ms = (worker_started - created) * 1000.0 if worker_started is not None else None
+        menu_end = marks.get("menu_completed_at")
+        received = marks.get("received_at")
+        menu_ms = (menu_end - received) * 1000 if menu_end is not None and received is not None else None
 
         download_ms = self._stage_ms("download")
-        download_bytes = self.counters.get("download_bytes")
+        download_bytes = self.counters.get("download_bytes", self.counters.get("network_download_bytes"))
         download_mb_s = None
         download_mbps = None
         if download_ms and download_bytes is not None and download_ms > 0:
@@ -245,7 +248,9 @@ class JobTrace:
             "outcome": outcome,
             "reason": reason,
             "error_detail": detail,
-            "total_ms": round((now - self.started) * 1000.0, 1),
+            "total_ms": round((now - created) * 1000.0, 1),
+            "analysis_wait_ms": self.counters.get("analysis_wait_ms"),
+            "url_to_menu_ms": None if menu_ms is None else round(menu_ms, 1),
             "queue_wait_ms": None if queue_wait_ms is None else round(queue_wait_ms, 1),
             "spawn_ms": round(self.counters.get("spawn_ms", 0.0), 1) if self.counters.get("spawn_count") else None,
             "spawn_count": int(self.counters.get("spawn_count", 0)),
@@ -279,6 +284,7 @@ class JobTrace:
             f"job_summary job_id={self.job_id} user={self.user_key} kind={self.kind} "
             f"outcome={m['outcome']} total_ms={m['total_ms']:.0f} "
             f"queue_wait_ms={_fmt_ms(m['queue_wait_ms'])} stages=[{stages}] "
+            f"analysis_wait_ms={_fmt_ms(m['analysis_wait_ms'])} url_to_menu_ms={_fmt_ms(m['url_to_menu_ms'])} "
             f"spawn_ms={_fmt_ms(m['spawn_ms'])} spawns={m['spawn_count']} ttfb_ms={_fmt_ms(m['ttfb_ms'])} "
             f"bytes={m['download_bytes']} download_mb_s={_fmt_num(m['download_mb_s'])} "
             f"download_mbps={_fmt_num(m['download_mbps'])} "

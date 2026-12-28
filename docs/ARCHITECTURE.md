@@ -56,6 +56,9 @@ Telegram ──► aiogram dispatcher ──► middleware (token-bucket rate li
 2. **Analyze** — cache hit returns instantly; concurrent requests for the same URL share one
    extraction via `SingleFlight`. Otherwise `ytdlp.py` runs `--dump-single-json --skip-download`
    with `--load-info-json` reuse prepared for the later download.
+   Analysis overlaps the initial Telegram acknowledgement, and the menu waits for its confirmed
+   message ID. Direct probes and yt-dlp extractions share `MAX_CONCURRENT_ANALYSES` slots,
+   independently of download workers. Interactive admission is bounded by `QUEUE_MAX_SIZE`.
 3. **Choose** — `formats.py` builds inline buttons only for qualities that exist in the source.
 4. **Queue** — the job enters `TaskQueue`; per-user limits and queue capacity provide backpressure.
 5. **Download** — cached info JSON first, then fresh extraction; transient failures retry once.
@@ -73,6 +76,10 @@ Telegram ──► aiogram dispatcher ──► middleware (token-bucket rate li
 - `/cancel` cancels the user's job, deletes its folder, and stops in-flight uploads.
 - `SIGINT`/`SIGTERM` cancel active jobs, stop workers, delete temp folders, close sessions and
   delete the webhook (webhook mode).
+- Queue shutdown waits for tracked inline jobs and cancellation callbacks before closing shared
+  resources. Queued jobs allocate their resource sampler only when execution starts.
+- The last SingleFlight waiter cancels and awaits shared extraction cleanup. A cancelled
+  waiter with other consumers never interrupts their extraction.
 
 ## Security layers
 
@@ -91,6 +98,9 @@ Telegram ──► aiogram dispatcher ──► middleware (token-bucket rate li
 ## Performance choices
 
 - Analysis cache (TTL + LRU) and SingleFlight collapse repeated link submissions.
+- Direct transfers reuse their HTTP session across bounded retries, use one cancellation race
+  for the whole transfer, and retain at most one in-flight progress edit. Slow Telegram edits
+  therefore do not stop socket reads. Range responses are checked before appending to a partial file.
 - Raw info JSON is cached and reused with `--load-info-json`, skipping a second extraction
   before download; stale entries are dropped automatically on failure.
 - Stream copy for audio when possible; AAC `-aac_coder fast`; `AUDIO_BITRATE_VERIFY=false`.

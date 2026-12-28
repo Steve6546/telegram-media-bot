@@ -34,8 +34,8 @@ and edit only what you need.
 | Variable | Default | Description |
 |---|---|---|
 | `MAX_CONCURRENT_JOBS` | `2` | Parallel download/convert workers (1–16). |
-| `MAX_CONCURRENT_ANALYSES` | `4` | Parallel yt-dlp URL analyses. |
-| `QUEUE_MAX_SIZE` | `50` | Queue capacity (backpressure when full). |
+| `MAX_CONCURRENT_ANALYSES` | `4` | Parallel URL extractions, including direct HTTP probes. |
+| `QUEUE_MAX_SIZE` | `50` | Capacity of the worker queue and, independently, tracked interactive jobs (analysis/uploads); rejects new work when either capacity is reached. |
 | `MAX_ACTIVE_JOBS_PER_USER` | `1` | Concurrent jobs per user. |
 | `USER_RATE_LIMIT_PER_MINUTE` / `USER_RATE_BURST` | `12` / `4` | Per-user limit for heavy actions (URL analysis, uploads). |
 | `INTERACTIVE_RATE_LIMIT_PER_MINUTE` / `INTERACTIVE_RATE_BURST` | `240` / `40` | Per-user limit for navigation (buttons, plain messages); commands are exempt. |

@@ -1,8 +1,6 @@
 """i18n completeness, presenters (HTML safety), and keyboard callback limits."""
 from __future__ import annotations
 
-import pytest
-
 from mediabot.errors import (
     AnalysisTimeoutError, AuthRequiredError, BlockedUrlError, BotCheckError, ConfigurationError, ConversionError,
     ConversionTimeoutError, CorruptMediaError, DownloadError, DownloadTimeoutError, DuplicateJobError,
@@ -30,7 +28,6 @@ from mediabot.bot import keyboards as kb
 from mediabot.bot.presenters import (
     build_caption,
     error_text,
-    esc,
     extractor_display,
     media_info_text,
     progress_text,

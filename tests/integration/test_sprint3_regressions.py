@@ -1,6 +1,7 @@
 """Sprint 3 handler-flow regressions: original audio option and direct media menu."""
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 
 from mediabot.models import MediaFormat, MediaInfo
@@ -37,6 +38,35 @@ def _fake_info(url: str = "https://example.com/video") -> MediaInfo:
         url=url, extractor="Generic", title="clip", uploader=None, duration=5.0, is_live=False,
         formats=(fmt,), heights=(720,), best_height=720, has_video=True, has_audio=True,
     )
+
+
+async def test_analysis_overlaps_ack_but_menu_waits_for_ack(tmp_path, caps, monkeypatch) -> None:
+    async with open_test_app(tmp_path, caps) as app:
+        request = app.session.make_request
+        analyzing = asyncio.Event()
+        release = asyncio.Event()
+
+        async def delayed_ack(bot, method, timeout=None):
+            if type(method).__name__ == "SendMessage":
+                await release.wait()
+            return await request(bot, method, timeout)
+
+        async def analyze(url, **kwargs):
+            analyzing.set()
+            return _fake_info(url)
+
+        monkeypatch.setattr(app.session, "make_request", delayed_ack)
+        monkeypatch.setattr(app.services.downloads, "analyze_url", analyze)
+        pending = asyncio.create_task(feed_text(app, "https://example.com/video"))
+        try:
+            await asyncio.wait_for(analyzing.wait(), timeout=1)
+            assert not app.session.methods("EditMessageText")
+            assert app.services.queue.active_count == 1
+        finally:
+            release.set()
+            await pending
+        assert _menu_buttons(app)
+        assert app.services.queue.active_count == 0
 
 
 async def test_original_audio_button_sends_source_without_conversion(

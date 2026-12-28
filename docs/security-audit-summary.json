@@ -1,0 +1,39 @@
+{
+  "dependency_audit": {
+    "audited": 67,
+    "known_vulnerabilities": 0,
+    "skipped": [
+      {
+        "name": "telegram-media-bot",
+        "reason": "distribution marked as editable"
+      }
+    ]
+  },
+  "bandit": {
+    "high": 0,
+    "medium": 2,
+    "low": 29,
+    "reported_medium_findings": [
+      {
+        "filename": "src\\mediabot\\config.py",
+        "line_number": 46,
+        "test_id": "B104",
+        "issue_severity": "MEDIUM",
+        "issue_text": "Possible binding to all interfaces."
+      },
+      {
+        "filename": "src\\mediabot\\updater.py",
+        "line_number": 68,
+        "test_id": "B310",
+        "issue_severity": "MEDIUM",
+        "issue_text": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected."
+      }
+    ]
+  },
+  "ci": {
+    "run": 52213609698,
+    "windows_check_run": 161462989617,
+    "ubuntu_check_run": 161462989940,
+    "blocker": "The job was not started because your account is locked due to a billing issue."
+  }
+}

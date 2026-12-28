@@ -8,17 +8,24 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Reproducible local pipeline benchmarks, engineering audit and skills installation inventory.
+- Lint/type checks and Rust tests in the Windows/Linux CI matrix for Python 3.11 and 3.13.
 - `run.bat` / `run.sh` one-step launchers.
 - `doctor` reports whether the JavaScript runtime for YouTube is available.
 
 ### Fixed
 
+- Reject inconsistent HTTP resume ranges and clean partial downloads on cancellation.
+- Bound interactive admission and direct probes; wait for inline cleanup during shutdown.
+- Avoid starting resource sampler threads for queued jobs, and preserve newer info-cache entries
+  when an older download retries.
 - yt-dlp is installed with its `default` and `deno` extras (EJS challenge solver + JavaScript
   runtime), and the auto-updater keeps them in step. They were missing, which limits YouTube.
 - Backslashes in storage path components are rejected on every OS, not only Windows.
 
 ### Changed
 
+- URL extraction overlaps Telegram acknowledgement; slow progress edits run outside the HTTP read loop.
 - `YTDLP_CONCURRENT_FRAGMENTS` defaults to 8; resource sampling runs every 0.5 s.
 - The container runs with an init process so killed child processes are reaped.
 

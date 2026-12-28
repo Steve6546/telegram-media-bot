@@ -124,6 +124,13 @@ class InfoJsonCache:
             self._total -= len(evicted[1])
         return True
 
+    def discard_if_current(self, key: str, data: bytes) -> None:
+        """A delayed retry must not evict a newer extraction of the same URL."""
+        entry = self._items.get(key)
+        if entry is not None and entry[1] is data:
+            del self._items[key]
+            self._total -= len(data)
+
     def clear(self) -> None:
         self._items.clear()
         self._total = 0
@@ -145,7 +152,7 @@ class InfoJsonCache:
 class _Flight:
     __slots__ = ("task", "waiters")
 
-    def __init__(self, task: "asyncio.Task[Any]") -> None:
+    def __init__(self, task: asyncio.Future[Any]) -> None:
         self.task = task
         self.waiters = 0
 
@@ -174,10 +181,10 @@ class SingleFlight:
     ) -> T:
         flight = self._inflight.get(key)
         if flight is None or flight.task.done():
-            flight = _Flight(asyncio.create_task(factory()))
+            flight = _Flight(asyncio.ensure_future(factory()))
             self._inflight[key] = flight
 
-            def _cleanup(done: asyncio.Task[Any], k: str = key) -> None:
+            def _cleanup(done: asyncio.Future[Any], k: str = key) -> None:
                 current = self._inflight.get(k)
                 if current is not None and current.task is done:
                     self._inflight.pop(k, None)
@@ -217,3 +224,5 @@ class SingleFlight:
                 if self._inflight.get(key) is flight:
                     self._inflight.pop(key, None)
                 flight.task.cancel()
+                # The final waiter owns teardown too, including subprocess reaping.
+                await asyncio.gather(flight.task, return_exceptions=True)

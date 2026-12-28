@@ -40,7 +40,6 @@ from ..formats import (
 )
 from ..i18n import (
     SUPPORTED_LANGUAGES,
-    error_message,
     format_size,
     t,
 )
@@ -276,14 +275,30 @@ async def _run_analyze(
     token: CancellationToken,
     *,
     url: str,
-    status_message_id: int,
+    message: Message,
     lang: str,
     services: BotServices,
 ) -> None:
     """URL analysis as a tracked, cancellable job (stage: ANALYZING)."""
     job.set_stage(JobState.ANALYZING)
-    with _trace_stage(job, "analyze"):
-        info = await services.downloads.analyze_url(url, token=token, trace=job.trace)
+
+    async def extract() -> MediaInfo:
+        with _trace_stage(job, "analyze"):
+            return await services.downloads.analyze_url(url, token=token, trace=job.trace)
+
+    # Start both I/O operations now, but only publish results to the confirmed message.
+    analysis = asyncio.create_task(extract())
+    try:
+        with _trace_stage(job, "ack"):
+            status = await message.answer(t(lang, "url_analyzing"), parse_mode=ParseMode.HTML)
+    except BaseException:
+        analysis.cancel()
+        await asyncio.gather(analysis, return_exceptions=True)
+        raise
+    status_message_id = status.message_id
+    job.on_cancel = _on_cancel_callback(services.bot, job.chat_id, status_message_id, lang)
+    job.on_error = _on_error_callback(services.bot, job.chat_id, status_message_id, lang, services.settings)
+    info = await analysis
     token.raise_if_cancelled()
     video_options = build_video_options(info, services.settings.max_output_bytes)
     if not video_options and not info.has_audio:
@@ -299,7 +314,8 @@ async def _run_analyze(
     markup = kb.url_options_keyboard(
         sid=state.sid, lang=lang, video_options=video_options, has_audio=info.has_audio
     )
-    await _edit_or_resend(services.bot, job.chat_id, status_message_id, text, markup)
+    with _trace_stage(job, "menu"):
+        await _edit_or_resend(services.bot, job.chat_id, status_message_id, text, markup)
 
 
 async def _run_video_download(
@@ -652,6 +668,8 @@ async def _run_receive_upload(
 # ---------------------------------------------------------------------------
 @router.message(CommandStart(), F.chat.type == "private")
 async def cmd_start(message: Message, services: BotServices) -> None:
+    if message.from_user is None:
+        return
     if not services.sessions.should_handle_command(message.from_user.id, "start"):
         return  # duplicate tap on Start: one welcome message is enough
     lang = _lang(services, message.from_user.id)
@@ -664,6 +682,8 @@ async def cmd_start(message: Message, services: BotServices) -> None:
 
 @router.message(Command("help"), F.chat.type == "private")
 async def cmd_help(message: Message, services: BotServices) -> None:
+    if message.from_user is None:
+        return
     if not services.sessions.should_handle_command(message.from_user.id, "help"):
         return
     lang = _lang(services, message.from_user.id)
@@ -683,6 +703,8 @@ async def cmd_help(message: Message, services: BotServices) -> None:
 
 @router.message(Command("privacy"), F.chat.type == "private")
 async def cmd_privacy(message: Message, services: BotServices) -> None:
+    if message.from_user is None:
+        return
     if not services.sessions.should_handle_command(message.from_user.id, "privacy"):
         return
     lang = _lang(services, message.from_user.id)
@@ -695,6 +717,8 @@ async def cmd_privacy(message: Message, services: BotServices) -> None:
 
 @router.message(Command("language"), F.chat.type == "private")
 async def cmd_language(message: Message, services: BotServices) -> None:
+    if message.from_user is None:
+        return
     if not services.sessions.should_handle_command(message.from_user.id, "language"):
         return
     lang = _lang(services, message.from_user.id)
@@ -703,6 +727,8 @@ async def cmd_language(message: Message, services: BotServices) -> None:
 
 @router.message(Command("status"), F.chat.type == "private")
 async def cmd_status(message: Message, services: BotServices) -> None:
+    if message.from_user is None:
+        return
     lang = _lang(services, message.from_user.id)
     jobs = services.queue.active_for_user(message.from_user.id)
     if not jobs:
@@ -724,6 +750,8 @@ async def cmd_status(message: Message, services: BotServices) -> None:
 
 @router.message(Command("cancel"), F.chat.type == "private")
 async def cmd_cancel(message: Message, services: BotServices) -> None:
+    if message.from_user is None:
+        return
     user_id = message.from_user.id
     lang = _lang(services, user_id)
     cancelled_jobs = services.queue.cancel_user_jobs(user_id)
@@ -776,7 +804,6 @@ async def handle_text(message: Message, services: BotServices) -> None:
         await message.answer(limited)
         return
     received_at = time.monotonic()
-    status = await message.answer(t(lang, "url_analyzing"), parse_mode=ParseMode.HTML)
     # Latest link wins: cancel a still-running analysis of an older link so its
     # late result cannot arrive after the newer menu (running downloads are
     # never touched here).
@@ -786,24 +813,19 @@ async def handle_text(message: Message, services: BotServices) -> None:
         chat_id=message.chat.id,
         kind="analyze",
         received_at=received_at,
-        dedupe_key=f"an:{user.id}:{_dedupe_hash(url, status.message_id)}",
+        dedupe_key=f"an:{user.id}:{_dedupe_hash(url, message.message_id)}",
         runner=partial(
             _run_analyze,
             url=url,
-            status_message_id=status.message_id,
+            message=message,
             lang=lang,
             services=services,
         ),
     )
-    job.on_cancel = _on_cancel_callback(services.bot, message.chat.id, status.message_id, lang)
-    job.on_error = _on_error_callback(services.bot, message.chat.id, status.message_id, lang, services.settings)
     try:
         await services.queue.run_inline(job)
     except MediaBotError as exc:
-        await safe_edit_text(
-            services.bot, chat_id=message.chat.id, message_id=status.message_id,
-            text=error_text(exc, lang, services.settings),
-        )
+        await message.answer(error_text(exc, lang, services.settings))
 
 
 async def _show_url_audio_menu(

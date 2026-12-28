@@ -1,0 +1,592 @@
+[
+  {
+    "repository": "1y33/python-skills",
+    "skill": "python-dev",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-dev",
+    "installed": true,
+    "source_commit": "f49f3d379dfad341e795c9e21f033eb59b89690f",
+    "source_skill_file": "skills/python-dev/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "1y33/python-skills",
+    "skill": "python-refactor",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-refactor",
+    "installed": true,
+    "source_commit": "f49f3d379dfad341e795c9e21f033eb59b89690f",
+    "source_skill_file": "skills/python-refactor/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "async-python-patterns",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\async-python-patterns",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/async-python-patterns/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-testing-patterns",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-testing-patterns",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-packaging",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-packaging",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-packaging/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-performance-optimization",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-performance-optimization",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-performance-optimization/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-anti-patterns",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-anti-patterns",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-anti-patterns/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-background-jobs",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-background-jobs",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-background-jobs/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-code-style",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-code-style",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-code-style/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-configuration",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-configuration",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-configuration/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-design-patterns",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-design-patterns",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-design-patterns/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-error-handling",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-error-handling",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-error-handling/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-observability",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-observability",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-observability/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-project-structure",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-project-structure",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-project-structure/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-resilience",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-resilience",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-resilience/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-resource-management",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-resource-management",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-resource-management/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "python-type-safety",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\python-type-safety",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/python-type-safety/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "wshobson/agents",
+    "skill": "uv-package-manager",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\uv-package-manager",
+    "installed": true,
+    "source_commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "source_skill_file": "plugins/python-development/skills/uv-package-manager/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "nyxandro/telegram-bot-development-skill",
+    "skill": "telegram-bot-development",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-development",
+    "installed": true,
+    "source_commit": "3d6c53739924957d35b3d1b327022ee5b0a10dfc",
+    "source_skill_file": "telegram-bot-development/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-aiogram",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-aiogram",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-advanced-features",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-advanced-features",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-fundamentals",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-fundamentals",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-keyboards-ui",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-keyboards-ui",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-rich-messaging",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-rich-messaging",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-recipes",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-recipes",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-ux",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-ux",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-miniapps",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-miniapps",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-miniapp-design",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-miniapp-design",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "Aztech-1729/telegram-skills",
+    "skill": "telegram-bot-accessibility",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\telegram-bot-accessibility",
+    "installed": false,
+    "source_commit": "HEAD",
+    "source_skill_file": null,
+    "source_verified": null,
+    "source_http_status": 404
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-code",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-code",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-code/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-code-reviewer",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-code-reviewer",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-code-reviewer/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-code-reviewer-correctness",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-code-reviewer-correctness",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-code-reviewer-correctness/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-general",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-general",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-general/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-python",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-python",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-python/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-python-functions",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-python-functions",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-python-functions/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-python-modules",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-python-modules",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-python-modules/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-python-async",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-python-async",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-python-async/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-python-error-handling",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-python-error-handling",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-python-error-handling/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-python-boundaries",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-python-boundaries",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-python-boundaries/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-python-objects-data",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-python-objects-data",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-python-objects-data/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "gosukiwi/clean-code-skills",
+    "skill": "clean-python-tests",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\clean-python-tests",
+    "installed": true,
+    "source_commit": "ee98651d05bb8a54000fabb27c8760bca766f34b",
+    "source_skill_file": "skills/clean-python-tests/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "l-mb/python-refactoring-skills",
+    "skill": "py-refactor",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\py-refactor",
+    "installed": true,
+    "source_commit": "b08357109fe81821decc100c8ea73ea2e3add08b",
+    "source_skill_file": "skills/py-refactor/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "l-mb/python-refactoring-skills",
+    "skill": "py-security",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\py-security",
+    "installed": true,
+    "source_commit": "b08357109fe81821decc100c8ea73ea2e3add08b",
+    "source_skill_file": "skills/py-security/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "l-mb/python-refactoring-skills",
+    "skill": "py-complexity",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\py-complexity",
+    "installed": true,
+    "source_commit": "b08357109fe81821decc100c8ea73ea2e3add08b",
+    "source_skill_file": "skills/py-complexity/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "l-mb/python-refactoring-skills",
+    "skill": "py-code-health",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\py-code-health",
+    "installed": true,
+    "source_commit": "b08357109fe81821decc100c8ea73ea2e3add08b",
+    "source_skill_file": "skills/py-code-health/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "l-mb/python-refactoring-skills",
+    "skill": "py-modernize",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\py-modernize",
+    "installed": true,
+    "source_commit": "b08357109fe81821decc100c8ea73ea2e3add08b",
+    "source_skill_file": "skills/py-modernize/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "l-mb/python-refactoring-skills",
+    "skill": "py-quality-setup",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\py-quality-setup",
+    "installed": true,
+    "source_commit": "b08357109fe81821decc100c8ea73ea2e3add08b",
+    "source_skill_file": "skills/py-quality-setup/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "l-mb/python-refactoring-skills",
+    "skill": "py-git-hooks",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\py-git-hooks",
+    "installed": true,
+    "source_commit": "b08357109fe81821decc100c8ea73ea2e3add08b",
+    "source_skill_file": "skills/py-git-hooks/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "brainstorming",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\brainstorming",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/brainstorming/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "writing-plans",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\writing-plans",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/writing-plans/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "executing-plans",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\executing-plans",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/executing-plans/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "test-driven-development",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\test-driven-development",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/test-driven-development/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "systematic-debugging",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\systematic-debugging",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/systematic-debugging/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "verification-before-completion",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\verification-before-completion",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/verification-before-completion/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "requesting-code-review",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\requesting-code-review",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/requesting-code-review/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "receiving-code-review",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\receiving-code-review",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/receiving-code-review/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "subagent-driven-development",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\subagent-driven-development",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/subagent-driven-development/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "obra/superpowers",
+    "skill": "dispatching-parallel-agents",
+    "path": "C:\\Users\\dlwta\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.1.0\\skills\\dispatching-parallel-agents",
+    "installed": true,
+    "source_commit": "f268f7c953744036f0fa7e9d4b73535c04e57cb8",
+    "source_skill_file": "skills/dispatching-parallel-agents/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  },
+  {
+    "repository": "vercel-labs/agent-skills",
+    "skill": "vercel-react-best-practices",
+    "path": "C:\\Users\\dlwta\\.claude\\skills\\vercel-react-best-practices",
+    "installed": true,
+    "source_commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "source_skill_file": "skills/react-best-practices/SKILL.md",
+    "source_verified": true,
+    "source_http_status": 200
+  }
+]

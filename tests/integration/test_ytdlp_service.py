@@ -2,13 +2,11 @@
 from __future__ import annotations
 
 import asyncio
-import shutil
 import time
 from pathlib import Path
 
 import pytest
 
-from mediabot.config import Settings
 from mediabot.errors import (
     DownloadError,
     DownloadTimeoutError,
@@ -20,7 +18,7 @@ from mediabot.errors import (
     UnsupportedFormatError,
     UnsupportedPlatformError,
 )
-from mediabot.ffmpeg import FFmpegService, detect_capabilities
+from mediabot.ffmpeg import FFmpegService
 from mediabot.process import CancellationToken
 from mediabot.ytdlp import YtDlpService
 

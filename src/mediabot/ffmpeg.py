@@ -225,12 +225,12 @@ async def detect_capabilities(ffmpeg_bin: str = "ffmpeg", ffprobe_bin: str = "ff
         if res.returncode != 0 or res.timed_out:
             raise ConfigurationError(f"ffprobe failed to start: {ffprobe_bin}")
 
-    tasks = [
+    tasks = (
         asyncio.create_task(_ffmpeg_version()),
         asyncio.create_task(_ffmpeg_listing("-encoders")),
         asyncio.create_task(_ffmpeg_listing("-muxers")),
         asyncio.create_task(_ffprobe_version()),
-    ]
+    )
     try:
         # Awaiting in order keeps error precedence identical to the old serial
         # implementation while every subprocess still starts in parallel.
@@ -586,9 +586,11 @@ class FFmpegService:
             )
 
         duration = probe.duration if probe.duration and probe.duration > 0 else None
-        state: dict[str, float | None] = {"seconds": None, "speed": None, "last_percent": -1.0}
+        state: dict[str, float | None] = {"seconds": None, "speed": None}
+        last_percent = -1.0
 
         async def _on_progress_line(line: str) -> None:
+            nonlocal last_percent
             if "=" not in line:
                 return
             key, _, value = line.partition("=")
@@ -611,8 +613,8 @@ class FFmpegService:
                     percent = max(0.0, min(99.0, seconds / duration * 100.0))
                 else:
                     percent = None
-                if percent is None or abs(percent - state["last_percent"]) >= 0.5 or percent == 100.0:
-                    state["last_percent"] = percent if percent is not None else -1.0
+                if percent is None or abs(percent - last_percent) >= 0.5 or percent == 100.0:
+                    last_percent = percent if percent is not None else -1.0
                     await progress_cb(
                         ProgressUpdate(
                             phase="converting",

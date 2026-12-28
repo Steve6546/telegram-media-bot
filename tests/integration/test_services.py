@@ -120,13 +120,14 @@ async def test_conversion_engine_limits_and_options(tmp_path, caps, sample_long_
     assert len(options) >= 2
 
 
-async def test_analysis_concurrency_is_bounded(tmp_path) -> None:
+@pytest.mark.parametrize("direct", [False, True])
+async def test_analysis_concurrency_is_bounded(tmp_path, direct, monkeypatch) -> None:
     settings = make_settings(tmp_path, max_concurrent_analyses=2)
     active = 0
     peak = 0
 
     class SlowYtDlp:
-        async def analyze(self, url: str, *, token=None, trace=None) -> MediaInfo:
+        async def analyze(self, url: str, *, token=None, trace=None, guard=None) -> MediaInfo:
             nonlocal active, peak
             active += 1
             peak = max(peak, active)
@@ -150,7 +151,10 @@ async def test_analysis_concurrency_is_bounded(tmp_path) -> None:
         cache=AsyncTTLLRUCache(16, 60),
         singleflight=SingleFlight(),
     )
-    results = await asyncio.gather(*(dm.analyze_url(f"https://example.com/v{i}") for i in range(6)))
+    if direct:
+        monkeypatch.setattr(dm.direct, "analyze", SlowYtDlp().analyze)
+    suffix = ".mp4" if direct else ""
+    results = await asyncio.gather(*(dm.analyze_url(f"https://example.com/v{i}{suffix}") for i in range(6)))
     assert len(results) == 6
     assert peak == 2
     assert dm.analyses == 6

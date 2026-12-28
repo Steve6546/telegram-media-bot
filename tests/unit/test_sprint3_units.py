@@ -138,6 +138,16 @@ def test_stream_copy_only_when_codec_and_bitrate_match_label() -> None:
 # ---------------------------------------------------------------------------
 # telemetry: stage/queue/throughput metrics
 # ---------------------------------------------------------------------------
+def test_analysis_trace_includes_slot_wait_and_time_to_menu() -> None:
+    trace = JobTrace(job_id="a", user_key="u:test", kind="analyze", sample_resources=False)
+    trace.mark("received_at", at=1.0)
+    trace.mark("menu_completed_at", at=1.25)
+    trace.add("analysis_wait_ms", 12.5)
+    metrics = trace.metrics(outcome="completed")
+    assert metrics["url_to_menu_ms"] == 250.0
+    assert metrics["analysis_wait_ms"] == 12.5
+
+
 async def test_job_trace_reports_stage_queue_and_throughput() -> None:
     trace = JobTrace(job_id="j1", user_key="u:test", kind="download", sample_resources=False)
     trace.marks["received_at"] = trace.started - 0.5

@@ -19,21 +19,23 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
-import json
+import re
 import logging
 import socket
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 import aiohttp
-from aiohttp.abc import AbstractResolver
+from aiohttp.abc import AbstractResolver, ResolveResult
 
 from .config import Settings
 from .errors import (
     BlockedUrlError,
     DownloadError,
+    DownloadTimeoutError,
     FileTooLargeError,
     InvalidUrlError,
     JobCancelledError,
@@ -41,6 +43,7 @@ from .errors import (
 )
 from .models import AUDIO_EXTS, VIDEO_EXTS, MediaFormat, MediaInfo, ProgressUpdate
 from .process import CancellationToken
+from .telemetry import JobTrace
 from .security import is_public_ip, normalize_url, safe_extension, sanitize_filename, validate_host
 
 logger = logging.getLogger(__name__)
@@ -69,6 +72,9 @@ _CONTENT_TYPE_EXT = {
 _GENERIC_CONTENT_TYPES = {"application/octet-stream", "binary/octet-stream", "application/ogg"}
 _REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 _USER_AGENT = "Mozilla/5.0 (compatible; mediabot/1.0)"
+_CHUNK_BYTES = 256 * 1024
+_MAX_ATTEMPTS = 3
+ProgressCallback = Callable[[ProgressUpdate], Awaitable[None]]
 
 
 def looks_like_direct_url(url: str) -> bool:
@@ -104,14 +110,14 @@ class PublicOnlyResolver(AbstractResolver):
     def __init__(self, guard: object | None = None) -> None:
         self._guard = guard
 
-    async def resolve(self, host: str, port: int = 0, family: int = socket.AF_INET) -> list[dict]:
+    async def resolve(self, host: str, port: int = 0, family: int = socket.AF_INET) -> list[ResolveResult]:
         canonical = validate_host(host)  # raises for private/local/invalid names
         loop = asyncio.get_running_loop()
         infos = await loop.getaddrinfo(canonical, port, type=socket.SOCK_STREAM)
-        results: list[dict] = []
+        results: list[ResolveResult] = []
         seen: set[str] = set()
         for fam, _type, _proto, _canon, sockaddr in infos:
-            address = sockaddr[0]
+            address = str(sockaddr[0])
             try:
                 ip = ipaddress.ip_address(address)
             except ValueError as exc:
@@ -208,7 +214,6 @@ class DirectDownloader:
                 if ext:
                     return ext
         path = urlsplit(url).path
-    # ext from URL path
         suffix = path.rsplit("/", 1)[-1].rsplit(".", 1)
         if len(suffix) == 2:
             ext = safe_extension(suffix[1], default="")
@@ -298,7 +303,7 @@ class DirectDownloader:
         finally:
             resp.close()
 
-    async def analyze(self, url: str, *, guard: object, trace: object | None = None) -> MediaInfo | None:
+    async def analyze(self, url: str, *, guard: object, trace: JobTrace | None = None) -> MediaInfo | None:
         info = await self.probe(url, guard=guard)
         if info is None:
             return None
@@ -346,57 +351,52 @@ class DirectDownloader:
         guard: object,
         max_bytes: int,
         token: CancellationToken,
-        progress_cb,
+        progress_cb: ProgressCallback,
         progress_label: str | None = None,
-        trace: object | None = None,
+        trace: JobTrace | None = None,
         filename_hint: str | None = None,
     ) -> Path:
         workdir.mkdir(parents=True, exist_ok=True)
-        sock_timeout = float(self.settings.ytdlp_socket_timeout_seconds)
-        chunk_size = 262144
-        last_error: Exception | None = None
-        for attempt in range(3):
-            if token.cancelled:
-                raise JobCancelledError("download cancelled")
-            existing = next(iter(workdir.glob("direct*.part")), None)
-            try:
-                async with self._session(sock_timeout=sock_timeout) as session:
-                    return await self._download_once(
-                        session, url, workdir, guard=guard, max_bytes=max_bytes, token=token,
-                        progress_cb=progress_cb, progress_label=progress_label, trace=trace,
-                        chunk_size=chunk_size,
-                        resume_from=existing,
-                        filename_hint=filename_hint,
-                    )
-            except JobCancelledError:
-                self._cleanup_parts(workdir)
-                raise
-            except FileTooLargeError:
-                self._cleanup_parts(workdir)
-                raise
-            except (BlockedUrlError, InvalidUrlError, MediaUnavailableError):
-                self._cleanup_parts(workdir)
-                raise
-            except (aiohttp.ClientError, asyncio.TimeoutError, OSError, DownloadError) as exc:
-                last_error = exc
-                status = getattr(exc, "http_status", None)
-                if status is not None and 400 <= status < 500:
-                    break  # client errors are not retryable
-                if attempt >= 2:
-                    break
-                await asyncio.sleep(0.4 * (attempt + 1))
-        self._cleanup_parts(workdir)
-        raise DownloadError(f"direct download failed: {type(last_error).__name__}")
 
-    @staticmethod
-    def _cleanup_parts(workdir: Path) -> None:
-        for pattern in ("direct*.part",):
-            for p in workdir.glob(pattern):
+        async def transfer() -> Path:
+            timeout = float(self.settings.ytdlp_socket_timeout_seconds)
+            async with self._session(sock_timeout=timeout) as session:
+                for attempt in range(_MAX_ATTEMPTS):
+                    token.raise_if_cancelled()
+                    existing = next(workdir.glob("direct*.part"), None)
+                    try:
+                        return await self._download_once(
+                            session, url, workdir, guard=guard, max_bytes=max_bytes, token=token,
+                            progress_cb=progress_cb, progress_label=progress_label, trace=trace,
+                            resume_from=existing, filename_hint=filename_hint,
+                        )
+                    except (aiohttp.ClientError, TimeoutError, OSError, DownloadError) as exc:
+                        status = getattr(exc, "http_status", None)
+                        if attempt + 1 == _MAX_ATTEMPTS or (status is not None and 400 <= status < 500):
+                            raise DownloadError(f"direct download failed: {type(exc).__name__}") from exc
+                        await asyncio.sleep(0.4 * (attempt + 1))
+            raise DownloadError("direct download exhausted retries")
+
+        # A single cancellation race covers DNS, response headers, reads and backoff.
+        task = asyncio.create_task(transfer())
+        cancelled = asyncio.create_task(token.wait())
+        try:
+            async with asyncio.timeout(self.settings.download_timeout_seconds):
+                done, _ = await asyncio.wait({task, cancelled}, return_when=asyncio.FIRST_COMPLETED)
+                if task in done:
+                    return task.result()
+                raise JobCancelledError("download cancelled")
+        except TimeoutError as exc:
+            raise DownloadTimeoutError("direct download deadline exceeded") from exc
+        finally:
+            task.cancel()
+            cancelled.cancel()
+            await asyncio.gather(task, cancelled, return_exceptions=True)
+            for part in workdir.glob("direct*.part"):
                 try:
-                    if p.is_file():
-                        p.unlink()
+                    part.unlink(missing_ok=True)
                 except OSError:
-                    pass
+                    logger.warning("could not remove direct download partial file")
 
     async def _download_once(
         self,
@@ -407,10 +407,9 @@ class DirectDownloader:
         guard: object,
         max_bytes: int,
         token: CancellationToken,
-        progress_cb,
+        progress_cb: ProgressCallback,
         progress_label: str | None,
-        trace: object | None,
-        chunk_size: int,
+        trace: JobTrace | None,
         resume_from: Path | None,
         filename_hint: str | None,
     ) -> Path:
@@ -419,38 +418,36 @@ class DirectDownloader:
         if resume_offset > 0:
             headers["Range"] = f"bytes={resume_offset}-"
         resp, final_url = await self._open(session, url, method="GET", headers=headers, guard=guard)
-        token_waiter: asyncio.Task[bool] | None = None
+        edit: asyncio.Future[None] | None = None
         try:
             status = resp.status
             if status in (404, 410):
                 exc = MediaUnavailableError(f"direct URL returned HTTP {status}")
                 exc.http_status = status  # type: ignore[attr-defined]
                 raise exc
-            if status == 416 and resume_offset > 0:
+            if status == 416 and resume_from is not None:
                 # Server rejected the resume range: restart from scratch.
                 resume_from.unlink(missing_ok=True)
                 raise DownloadError("range not satisfiable; retrying")
             if status >= 500:
                 raise DownloadError(f"server error HTTP {status}")
             if status not in (200, 206):
-                exc = DownloadError(f"direct download failed with HTTP {status}")
-                exc.http_status = status  # type: ignore[attr-defined]
-                raise exc
+                failure = DownloadError(f"direct download failed with HTTP {status}")
+                failure.http_status = status  # type: ignore[attr-defined]
+                raise failure
             content_type = self._content_type(resp)
             if not self._is_media_response(content_type, final_url):
                 raise DownloadError(f"unexpected content type: {content_type or 'unknown'}")
 
             append = status == 206 and resume_offset > 0
-            total: int | None = None
-            content_range = resp.headers.get("Content-Range") or ""
-            if "/" in content_range:
-                tail = content_range.rsplit("/", 1)[-1].strip()
-                if tail.isdigit():
-                    total = int(tail)
-            if total is None:
-                raw_len = resp.headers.get("Content-Length")
-                if raw_len and raw_len.isdigit():
-                    total = int(raw_len) + (resume_offset if append else 0)
+            total = resp.content_length
+            if status == 206:
+                match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", resp.headers.get("Content-Range", ""), re.I)
+                if not match or int(match[1]) != resume_offset or int(match[2]) + 1 != int(match[3]):
+                    if resume_from is not None:
+                        resume_from.unlink(missing_ok=True)
+                    raise DownloadError("inconsistent partial response; restarting")
+                total = int(match[3])
             if total is not None and total > max_bytes:
                 raise FileTooLargeError(
                     f"direct file is {total} bytes, above the limit of {max_bytes} bytes"
@@ -463,78 +460,67 @@ class DirectDownloader:
             part = workdir / f"direct{ext}.part"
             if resume_from is not None and resume_from != part:
                 resume_from.unlink(missing_ok=True)
-                append = False
+                if append:
+                    raise DownloadError("resume target changed; restarting")
             if not append:
                 resume_offset = 0
             written = resume_offset
             mode = "ab" if append else "wb"
-            token_waiter = asyncio.create_task(token.wait())
             last_emit = 0.0
             speed_window_start = time.monotonic()
             speed_window_bytes = 0
             speed = 0.0
             with part.open(mode) as handle:
-                while True:
-                    read_task = asyncio.create_task(resp.content.read(chunk_size))
-                    done, _pending = await asyncio.wait(
-                        {read_task, token_waiter}, return_when=asyncio.FIRST_COMPLETED
-                    )
-                    if read_task not in done:
-                        read_task.cancel()
-                        try:
-                            await read_task
-                        except BaseException:
-                            pass
-                        raise JobCancelledError("download cancelled")
-                    data = read_task.result()
-                    if not data:
-                        break
-                    if trace is not None:
-                        try:
-                            trace.mark("first_byte_at")
-                        except Exception:
-                            pass
-                    handle.write(data)
+                async for data in resp.content.iter_chunked(_CHUNK_BYTES):
+                    token.raise_if_cancelled()
+                    if trace is not None and written == resume_offset:
+                        trace.mark("first_byte_at")
                     written += len(data)
                     if written > max_bytes:
                         raise FileTooLargeError(
                             f"direct download exceeded the limit of {max_bytes} bytes"
                         )
+                    handle.write(data)
+                    if trace is not None:
+                        trace.add("network_download_bytes", len(data))
                     now = time.monotonic()
                     speed_window_bytes += len(data)
                     if now - speed_window_start >= 0.5:
                         speed = speed_window_bytes / (now - speed_window_start)
                         speed_window_start = now
                         speed_window_bytes = 0
-                    if now - last_emit >= 0.25:
+                    # Only one edit may be in flight. Slow Telegram calls must not
+                    # stall reads or accumulate an unbounded backlog of updates.
+                    if now - last_emit >= 0.25 and (edit is None or edit.done()):
+                        if edit is not None:
+                            edit.result()
                         last_emit = now
                         percent = None
                         if total and total > 0:
                             percent = max(0.0, min(100.0, written / total * 100.0))
                         eta = int((total - written) / speed) if (total and speed > 0 and written < total) else None
-                        await progress_cb(
-                            ProgressUpdate(
-                                phase="downloading",
-                                percent=percent,
-                                downloaded_bytes=written,
-                                total_bytes=total,
-                                speed=speed or None,
-                                eta=eta,
-                                label=progress_label,
-                            )
+                        update = ProgressUpdate(
+                            phase="downloading",
+                            percent=percent,
+                            downloaded_bytes=written,
+                            total_bytes=total,
+                            speed=speed or None,
+                            eta=eta,
+                            label=progress_label,
                         )
+                        edit = asyncio.ensure_future(progress_cb(update))
+            if edit is not None:
+                await edit
             if total is not None and written != total:
                 raise DownloadError(f"incomplete download: {written}/{total} bytes")
             if written <= 0:
                 raise DownloadError("downloaded file is empty")
+            token.raise_if_cancelled()
             part.replace(target)
             self.download_count += 1
             return target
         finally:
-            if token_waiter is not None:
-                token_waiter.cancel()
-                try:
-                    await token_waiter
-                except BaseException:
-                    pass
             resp.close()
+            if edit is not None:
+                edit.cancel()
+                await asyncio.gather(edit, return_exceptions=True)

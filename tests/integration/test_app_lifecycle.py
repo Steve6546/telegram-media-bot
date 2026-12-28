@@ -1,7 +1,6 @@
 """Application lifecycle tests: crash leftovers, startup/shutdown cleanup."""
 from __future__ import annotations
 
-import asyncio
 
 from mediabot.app import _startup, _shutdown
 

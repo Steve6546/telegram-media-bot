@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -33,6 +34,97 @@ async def _wait_idle(queue: TaskQueue, timeout: float = 10.0) -> None:
             return
         await asyncio.sleep(0.02)
     raise AssertionError("queue did not become idle")
+
+
+async def test_queued_cancel_does_not_leave_sampler_running(tmp_path) -> None:
+    q, _ = _queue(tmp_path)
+
+    async def runner(job, token):
+        pytest.fail("queued cancellation must not start job")
+
+    job = q.submit(Job(1, 1, "download", "k", runner))
+    try:
+        assert q.cancel(1, job.id)
+        await q.stop()
+        assert not any(t.name == f"mediabot-trace-{job.id}" for t in threading.enumerate())
+    finally:
+        if job.trace:
+            job.trace.close()
+
+
+async def test_stop_waits_for_queued_cancellation_callback(tmp_path) -> None:
+    q, _ = _queue(tmp_path)
+    release = asyncio.Event()
+    entered = asyncio.Event()
+    done = asyncio.Event()
+
+    async def on_cancel(job):
+        entered.set()
+        await release.wait()
+        done.set()
+
+    async def runner(job, token):
+        pytest.fail("queued cancellation must not start job")
+
+    job = q.submit(Job(1, 1, "download", "k", runner, on_cancel=on_cancel))
+    q.cancel(1, job.id)
+    stop = asyncio.create_task(q.stop())
+    await asyncio.wait_for(entered.wait(), timeout=1)
+    try:
+        await asyncio.wait({stop}, timeout=0.1)
+        assert not stop.done()
+    finally:
+        release.set()
+        await stop
+    assert done.is_set()
+
+
+async def test_stop_with_more_workers_than_queue_capacity(tmp_path) -> None:
+    q, _ = _queue(tmp_path, max_workers=3, max_queue_size=1)
+    await asyncio.wait_for(q.stop(timeout=5), timeout=1)
+
+
+async def test_inline_admission_is_bounded(tmp_path) -> None:
+    q, _ = _queue(tmp_path, max_queue_size=1)
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    async def runner(job, token):
+        entered.set()
+        await release.wait()
+
+    first = asyncio.create_task(q.run_inline(Job(1, 1, "analyze", "one", runner)))
+    await entered.wait()
+    try:
+        with pytest.raises(QueueFullError):
+            await asyncio.wait_for(q.run_inline(Job(2, 2, "analyze", "two", runner)), timeout=1)
+    finally:
+        release.set()
+        await first
+        await q.stop()
+
+
+async def test_stop_waits_for_inline_cleanup(tmp_path) -> None:
+    q, _ = _queue(tmp_path)
+    entered, cleaning, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+    async def runner(job, token):
+        entered.set()
+        await token.wait()
+        cleaning.set()
+        await release.wait()
+
+    inline = asyncio.create_task(q.run_inline(Job(1, 1, "analyze", "one", runner)))
+    await entered.wait()
+    stop = asyncio.create_task(q.stop(timeout=3))
+    await cleaning.wait()
+    try:
+        await asyncio.wait({stop}, timeout=0.1)
+        assert not stop.done()
+    finally:
+        release.set()
+        await asyncio.gather(stop, inline)
+    assert q.active_count == 0
 
 
 async def test_success_runner_cleans_workdir(tmp_path) -> None:

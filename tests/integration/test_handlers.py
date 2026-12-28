@@ -50,6 +50,21 @@ async def _wait_until(predicate, timeout: float = 45.0, interval: float = 0.05):
     raise AssertionError("condition not met before timeout")
 
 
+@pytest.mark.parametrize("command", ["start", "help", "privacy", "language", "status", "cancel"])
+async def test_commands_without_a_sender_are_ignored(tmp_path, caps, command) -> None:
+    from datetime import datetime, timezone
+    from aiogram.types import Chat, Message
+    from mediabot.bot import handlers
+
+    async with open_test_app(tmp_path, caps) as app:
+        message = Message(
+            chat=Chat(id=10, type="private"), date=datetime.now(timezone.utc),
+            message_id=13, text=f"/{command}",
+        )
+        await getattr(handlers, f"cmd_{command}")(message, app.services)
+        assert not app.session.calls
+
+
 async def test_commands_language_and_fallback(tmp_path, caps) -> None:
     async with open_test_app(tmp_path, caps) as app:
         await feed_text(app, "/start")
