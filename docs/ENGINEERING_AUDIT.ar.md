@@ -144,4 +144,4 @@ python scripts/sprint3_benchmark.py --quick --skip-network --skip-upload --secti
 
 ## التسليم
 
-تحديث الفرع وطلب الدمج مذكوران في تسليم المحادثة. لم يُدمج الفرع في main.
+رُفع الفرع `codex/media-pipeline` وفُتح [طلب دمج مسودة #2](https://github.com/Steve6546/telegram-media-bot/pull/2). لم يُدمج الفرع في main. بدأ إنشاء فحوص [CI للمسودة](https://github.com/Steve6546/telegram-media-bot/actions/runs/52359426165)، وأكدت annotations لـWindows 3.11 و3.13 تكرار حظر الفوترة قبل بدء خطوات التشغيل؛ لا يُدّعى نجاح CI عن بعد.
