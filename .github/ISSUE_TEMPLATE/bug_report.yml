@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste tokens, cookies, chat IDs or personal links.** Redact logs before posting.
+        Run `python -m mediabot doctor` first and include its output (it never prints secrets).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected vs what actually happened (include the bot's reply text).
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: doctor output
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Host
+      placeholder: "e.g. Ubuntu 24.04 VPS / Windows 11 / Docker on 512 MB container"
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: Network / region notes
+      placeholder: "e.g. Iraq residential, or Germany VPS with VPN on, proxies configured"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines (redacted)
+      render: text

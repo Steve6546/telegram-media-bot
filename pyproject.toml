@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "telegram-media-bot"
+version = "1.0.0"
+description = "Arabic-first Telegram bot for downloading and converting video and audio with yt-dlp and FFmpeg."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Telegram Media Bot contributors" }]
+keywords = ["telegram", "bot", "yt-dlp", "ffmpeg", "downloader", "converter", "aiogram", "arabic"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: Arabic",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = [
+    "aiogram==3.34.0",
+    "yt-dlp==2026.12.12",
+    "curl_cffi==0.17.1",
+    "pydantic-settings==2.16.4",
+    "cachetools==8.0.5",
+    "psutil==7.2.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/Steve6546/telegram-media-bot"
+Repository = "https://github.com/Steve6546/telegram-media-bot"
+Issues = "https://github.com/Steve6546/telegram-media-bot/issues"
+Changelog = "https://github.com/Steve6546/telegram-media-bot/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+]
+
+[project.scripts]
+mediabot = "mediabot.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not live and not telegram_live'"
+markers = [
+    "live: tests that use real external network services",
+    "telegram_live: tests that require a real Telegram bot token and chat",
+]

@@ -1,0 +1,27 @@
+services:
+  mediabot:
+    build: .
+    image: telegram-media-bot:latest
+    container_name: mediabot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      STORAGE_DIR: /app/data
+      LOG_FILE: /app/data/logs/bot.log
+    volumes:
+      - mediabot-data:/app/data
+    # --- 512 MB hosts: uncomment to run under the Rust memory warden ---------
+    # mem_limit: 512m
+    # command: ["sh", "start.sh"]
+    # environment:
+    #   STORAGE_DIR: /app/data
+    #   LOG_FILE: /app/data/logs/bot.log
+    #   MAX_CONCURRENT_JOBS: "1"
+    #   MAX_CONCURRENT_ANALYSES: "1"
+    #   FFMPEG_VP9_THREADS: "2"
+    #   MIN_AVAILABLE_MEMORY_MB: "90"
+    #   INFO_CACHE_ENTRIES: "4"
+    #   MIN_FREE_DISK_MB: "96"
+
+volumes:
+  mediabot-data:
